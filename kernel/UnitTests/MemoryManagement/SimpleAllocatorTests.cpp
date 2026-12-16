@@ -50,7 +50,7 @@ namespace UnitTests::MemoryManagement::SimpleAllocator
         void MallocFreeTests()
         {
             auto const testPage = AutoKernelPage{};
-            auto testAllocator = ::MemoryManagement::SimpleAllocator{ testPage.QPage() };
+            auto testAllocator = ::MemoryManagement::SimpleAllocator::Create(testPage.QPage());
 
             auto* const poriginalMemory = testAllocator.Malloc(sizeof(uint32_t));
             EmitTestResult(poriginalMemory != nullptr, "SimpleAllocator::Malloc returns non-null");

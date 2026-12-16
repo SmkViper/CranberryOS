@@ -4,17 +4,20 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "BlockAllocatorBase.h"
+
 namespace MemoryManagement
 {
-    class SimpleAllocator
+    class SimpleAllocator final: public BlockAllocatorBase
     {
     public:
         /**
          * Creates a simple allocator wrapping a single page of memory
          * 
          * @param apPage The page of memory to wrap, assumed to be page size
+         * @return The created allocator
          */
-        explicit SimpleAllocator(void* apPage);
+        static SimpleAllocator Create(void* apPage);
 
         /**
          * Move constructor
@@ -26,7 +29,7 @@ namespace MemoryManagement
         /**
          * Destructor - validates everything is freed and valid
          */
-        ~SimpleAllocator();
+        ~SimpleAllocator() override;
 
         /**
          * Move assignment operator
@@ -41,52 +44,23 @@ namespace MemoryManagement
         SimpleAllocator& operator=(SimpleAllocator const&) = delete;
 
         /**
-         * Attempts to allocate a chunk of the given size, with pointer alignment
+         * Checks to see if this pointer could possibly have come from this allocator
          * 
-         * @param aSize The amount of memory requested. If size is 0, null will be returned
-         * @return The allocated memory, or null if allocation failed
+         * @param apPtr Pointer to check
+         * @return True if it might have come from this allocator, false if it definitely did not
          */
-        [[nodiscard]] void* Malloc(std::size_t aSize);
+        [[nodiscard]] bool PointerInAllocator(void* apPtr) const override;
 
+    protected:
         /**
-         * Frees the memory pointed at by the given pointer, must be memory allocated by this allocator
+         * Request more memory from the child class
          * 
-         * @param apPtr The memory to free
+         * @param aMinimumSize The minimum amount of memory requested
+         * @return The requested memory (if it was able to be obtained)
          */
-        void Free(void* apPtr);
+        RequestedMemory RequestMoreMemory(std::size_t aMinimumSize) override;
 
     private:
-        static constexpr std::uintptr_t FreeMagicCS = 0xFEFE'FEFE'FEFE'FEFEULL;
-        static constexpr std::uintptr_t AllocatedMagicCS = 0xCDCD'CDCD'CDCD'CDCDULL;
-
-        static bool ValidMagic(std::uintptr_t aPossibleMagic);
-
-        struct BlockHeader
-        {
-            void SplitIfWorthIt(std::size_t aDesiredSize);
-            [[nodiscard]] bool AttemptToMerge();
-            [[nodiscard]] void* GetMemory();
-
-            /**
-             * Checks to see if this block is flagged as free
-             * 
-             * @return True if free
-             */
-            [[nodiscard]] bool IsFree() const { return Magic == FreeMagicCS; }
-
-            // TODO: Might be worth ensuring that the memory of freed blocks is filled with a marker value to detect
-            // memory corruption
-            /**
-             * Checks to see if this block is valid
-             * 
-             * @return True if valid
-             */
-            [[nodiscard]] bool IsValid() const { return ValidMagic(Magic); }
-
-            std::size_t Size = 0;
-            BlockHeader* pNextBlock = nullptr;
-            std::uintptr_t Magic = FreeMagicCS; // used for both a free/allocated flag, and memory underflow detection
-        };
         struct PageInfo
         {
             [[nodiscard]] bool ContainsPointer(void* apPtr) const;
@@ -94,15 +68,12 @@ namespace MemoryManagement
             PageInfo* pNextPage = nullptr;
         };
 
-        [[nodiscard]] static PageInfo* CreatePageInfo(void* apPage, PageInfo* apPrevPage);
-        [[nodiscard]] static BlockHeader* CreateInitialFreeBlock(PageInfo* apEmptyPage);
+        explicit SimpleAllocator(PageInfo* apPage);
 
-        [[nodiscard]] bool PointerInAllocator(void* apPtr) const;
-        [[nodiscard]] BlockHeader* FindFreeBlock(std::size_t aSize);
-        void MergeFreeBlocks();
+        [[nodiscard]] static PageInfo* CreatePageInfo(void* apPage, PageInfo* apPrevPage);
+        [[nodiscard]] static BlockAllocatorBase::BlockHeader* CreateInitialFreeBlock(PageInfo* apEmptyPage);
 
         PageInfo* pPageListHead = nullptr;
-        BlockHeader* pBlockList = nullptr;
     };
 } // MemoryManagement namespace
 
