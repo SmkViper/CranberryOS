@@ -12,13 +12,13 @@ namespace MemoryManager
 
 extern "C"
 {
-    void* malloc(size_t const aSize)
+    void* malloc(size_t const __aSize)
     {
-        return MemoryManager::KernelMalloc(aSize);
+        return MemoryManager::KernelMalloc(__aSize);
     }
 
-    void free(void* const apPtr)
+    void free(void* const __apPtr)
     {
-        MemoryManager::KernelFree(apPtr);
+        MemoryManager::KernelFree(__apPtr);
     }
 }

@@ -11,55 +11,55 @@ extern "C"
     /**
      * Copies bytes from source to destination
      * 
-     * @param apDest Pointer to the memory to copy to
-     * @param apSource Pointer to memory to copy from
-     * @param aCount Number of bytes to copy
+     * @param __apDest Pointer to the memory to copy to
+     * @param __apSource Pointer to memory to copy from
+     * @param __aCount Number of bytes to copy
      * 
      * @return The destination pointer
      */
-    void* memcpy(void* apDest, void const* apSource, size_t aCount);
+    void* memcpy(void* __apDest, void const* __apSource, size_t __aCount);
 
     /**
      * Fills the specified memory with the given value
      * 
-     * @param apDest Pointer to the memory to fill
-     * @param aChar The character to fill the memory with
-     * @param aCount The number of bytes to fill
+     * @param __apDest Pointer to the memory to fill
+     * @param __aChar The character to fill the memory with
+     * @param __aCount The number of bytes to fill
      * 
      * @return The given pointer
      */
-    void* memset(void* apDest, int aChar, size_t aCount);
+    void* memset(void* __apDest, int __aChar, size_t __aCount);
 
     /**
      * Compare two zero-terminated strings
      * 
-     * @param apLHS Left-hand string to compare
-     * @param apRHS Right-hand string to compare
+     * @param __apLHS Left-hand string to compare
+     * @param __apRHS Right-hand string to compare
      * 
      * @return 0 if they are equal, negative if LHS appears before RHS in lexicographical order, positive if LHS appears
      *         after RHS in lexicographical order
      */
-    int strcmp(char const* apLHS, char const* apRHS);
+    int strcmp(char const* __apLHS, char const* __apRHS);
 
     /**
      * Compare two possibly zero-terminated strings up to a maximum count
      * 
-     * @param apLHS Left-hand string to compare
-     * @param apRHS Right-hand string to compare
-     * @param aCount Maximum number of characters to compare
+     * @param __apLHS Left-hand string to compare
+     * @param __apRHS Right-hand string to compare
+     * @param __aCount Maximum number of characters to compare
      * 
      * @return 0 if they are equal, negative if LHS appears before RHS in lexicographical order, positive if LHS appears
      *         after RHS in lexicographical order
      */
-    int strncmp(char const* apLHS, char const* apRHS, size_t aCount);
+    int strncmp(char const* __apLHS, char const* __apRHS, size_t __aCount);
 
     /**
      * Obtain the length of a string, not including the null character
      * 
-     * @param apStr String to get the length of. UB if apStr is null
+     * @param __apStr String to get the length of. UB if apStr is null
      * @return The length of the string, minus the terminator
     */
-    size_t strlen(char const* apStr);
+    size_t strlen(char const* __apStr);
 }
 
 #endif // __KERNEL_STDLIB_STRING_H__

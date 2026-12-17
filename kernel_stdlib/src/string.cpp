@@ -2,32 +2,32 @@
 
 extern "C"
 {
-    void* memcpy(void* apDest, const void* apSource, size_t aCount)
+    void* memcpy(void* __apDest, const void* __apSource, size_t __aCount)
     {
-        auto const pdestBytes = reinterpret_cast<char*>(apDest);
-        auto const psourceBytes = reinterpret_cast<char const*>(apSource);
-        for (auto curByte = 0u; curByte < aCount; ++curByte)
+        auto const pdestBytes = reinterpret_cast<char*>(__apDest);
+        auto const psourceBytes = reinterpret_cast<char const*>(__apSource);
+        for (auto curByte = 0u; curByte < __aCount; ++curByte)
         {
             pdestBytes[curByte] = psourceBytes[curByte];
         }
-        return apDest;
+        return __apDest;
     }
 
-    void* memset(void* const apDest, int const aChar, size_t const aCount)
+    void* memset(void* const __apDest, int const __aChar, size_t const __aCount)
     {
-        auto const pdestBytes = reinterpret_cast<char*>(apDest);
-        for (auto curItem = static_cast<size_t>(0u); curItem < aCount; ++curItem)
+        auto const pdestBytes = reinterpret_cast<char*>(__apDest);
+        for (auto curItem = static_cast<size_t>(0u); curItem < __aCount; ++curItem)
         {
-            pdestBytes[curItem] = static_cast<char>(aChar);
+            pdestBytes[curItem] = static_cast<char>(__aChar);
         }
-        return apDest;
+        return __apDest;
     }
 
-    int strcmp(char const* const apLHS, char const* const apRHS)
+    int strcmp(char const* const __apLHS, char const* const __apRHS)
     {
         auto retVal = 0;
-        auto pcurLHS = apLHS;
-        auto pcurRHS = apRHS;
+        auto pcurLHS = __apLHS;
+        auto pcurRHS = __apRHS;
 
         auto endOfString = [](char const* const apStrPos) {return *apStrPos == '\0';};
 
@@ -44,12 +44,12 @@ extern "C"
         return retVal;
     }
 
-    int strncmp(char const* const apLHS, char const* const apRHS, size_t const aSize)
+    int strncmp(char const* const __apLHS, char const* const __apRHS, size_t const __aSize)
     {
         auto retVal = 0;
-        auto pcurLHS = apLHS;
-        auto pcurRHS = apRHS;
-        auto remainingSize = aSize;
+        auto pcurLHS = __apLHS;
+        auto pcurRHS = __apRHS;
+        auto remainingSize = __aSize;
 
         auto endOfString = [](char const* const apStrPos) {return *apStrPos == '\0';};
 
@@ -67,10 +67,10 @@ extern "C"
         return retVal;
     }
 
-    size_t strlen(char const* const apStr)
+    size_t strlen(char const* const __apStr)
     {
-        auto pend = apStr;
+        auto pend = __apStr;
         for (; *pend != 0; ++pend) {}
-        return static_cast<size_t>(pend - apStr);
+        return static_cast<size_t>(pend - __apStr);
     }
 }

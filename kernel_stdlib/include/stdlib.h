@@ -15,17 +15,17 @@ extern "C"
     /**
      * Allocate the requested amount of memory
      * 
-     * @param aSize The amount of memory to allocate
+     * @param __aSize The amount of memory to allocate
      * @return The allocated memory, or null on failure
      */
-    void* malloc(size_t aSize);
+    void* malloc(size_t __aSize);
 
     /**
      * Frees memory allocated with malloc
      * 
-     * @param apPtr The memory to free
+     * @param __apPtr The memory to free
      */
-    void free(void* apPtr);
+    void free(void* __apPtr);
 }
 
 #endif // __KERNEL_STDLIB_STDLIB_H__
