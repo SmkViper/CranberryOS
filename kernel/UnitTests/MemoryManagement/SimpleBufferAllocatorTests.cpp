@@ -13,8 +13,9 @@ namespace UnitTests::MemoryManagement::SimpleBufferAllocator
          */
         void MallocFreeTests()
         {
-            // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays,cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)
-            uint8_t buffer[1024] = {};
+            constexpr auto testBufferSizeC = 1024U;
+            // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+            uint8_t buffer[testBufferSizeC] = {};
             auto testAllocator = ::MemoryManagement::SimpleBufferAllocator::Create(buffer);
 
             auto* const poriginalMemory = testAllocator.Malloc(sizeof(uint32_t));

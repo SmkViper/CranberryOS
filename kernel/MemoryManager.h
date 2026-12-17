@@ -90,6 +90,21 @@ namespace MemoryManager
     void SetPageGlobalDirectory(PhysicalPtr aNewPGD);
 
     /**
+     * Allocate the specified amount of memory
+     * 
+     * @param aSize Amount of memory to allocate
+     * @return The allocated memory, or null on failure
+     */
+    void* KernelMalloc(std::size_t aSize);
+
+    /**
+     * Frees the specified memory
+     * 
+     * @param apPtr The memory to free
+     */
+    void KernelFree(void* apPtr);
+
+    /**
      * Calculate the start of the block of the given size containing the given pointer
      * 
      * @param aPtr The pointer inside the block

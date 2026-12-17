@@ -5,9 +5,12 @@
 #include <bitset>
 #include <cstdint>
 #include <cstring>
+// Technically needed for placement new, but for some reason clang-tidy doesn't pick up on that
+#include <new> // NOLINT(misc-include-cleaner)
 #include "AArch64/MemoryDescriptor.h"
 #include "AArch64/MemoryPageTables.h"
 #include "AArch64/SystemRegisters.h"
+#include "MemoryManagement/SimpleBufferAllocator.h"
 #include "Peripherals/DeviceTree.h"
 #include "BigEndian.h"
 #include "Debug.h"
@@ -36,6 +39,38 @@ namespace MemoryManager
 {
     namespace
     {
+        // #TODO: Probably should come up with a chrono-like size type
+        constexpr auto InitialMemoryBufferSizeCS = 1024U * 1024U * 4U;
+        // 4MB of memory set aside for initial kernel allocations until the full memory manager can be stood up
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays,modernize-avoid-c-arrays,cppcoreguidelines-avoid-non-const-global-variables)
+        uint8_t InitialMemoryBuffer[InitialMemoryBufferSizeCS] = {};
+
+        // TODO: Replace with std::optional for delayed initialization (or a function static)
+        alignas(alignof(MemoryManagement::SimpleBufferAllocator))
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays,modernize-avoid-c-arrays,cppcoreguidelines-avoid-non-const-global-variables)
+        uint8_t BufferAllocatorStorage[sizeof(MemoryManagement::SimpleBufferAllocator)] = {};
+        // NOLINTNEXTLINE(cppcoreguidelines-avoid-non-const-global-variables)
+        MemoryManagement::SimpleBufferAllocator* pInitialAllocator = nullptr;
+
+        /**
+         * Creates the initial allocator. Cannot be called more than once
+         */
+        void CreateInitialAllocator()
+        {
+            if (pInitialAllocator != nullptr)
+            {
+                ::Debug::Panic("Initial allocator already created!");
+            }
+
+            // we're not currently bothering with destruction and going to intentionally let this "leak" in case any
+            // mutable statics allocate and need to free in their destructors
+            // NOLINTNEXTLINE(cppcoreguidelines-owning-memory)
+            pInitialAllocator = new (static_cast<uint8_t*>(BufferAllocatorStorage)) 
+                MemoryManagement::SimpleBufferAllocator{
+                    MemoryManagement::SimpleBufferAllocator::Create(InitialMemoryBuffer)
+                };
+        }
+
         /**
          * Calculates the start of paging memory based on the end of the kernel image
          * 
@@ -709,6 +744,7 @@ namespace MemoryManager
 
     bool InitializeMemoryInformationFromDTB(uint8_t const* const apDTB)
     {
+        CreateInitialAllocator();
         auto iterator = InitializeDTBInfoIterator{ apDTB };
         return DeviceTree::ParseDeviceTree(apDTB, iterator);
     }
@@ -765,6 +801,30 @@ namespace MemoryManager
     void SetPageGlobalDirectory(PhysicalPtr const aNewPGD)
     {
         set_pgd(std::bit_cast<void const*>(aNewPGD.GetAddress()));
+    }
+
+    void* KernelMalloc(std::size_t const aSize)
+    {
+        if (pInitialAllocator != nullptr)
+        {
+            return pInitialAllocator->Malloc(aSize);
+        }
+        else
+        {
+            return nullptr;
+        }
+    }
+
+    void KernelFree(void* const apPtr)
+    {
+        if ((apPtr != nullptr) && (pInitialAllocator != nullptr))
+        {
+            if (!pInitialAllocator->PointerInAllocator(apPtr))
+            {
+                ::Debug::Panic("Attempted to free a pointer that wasn't allocated by this allocator");
+            }
+            pInitialAllocator->Free(apPtr);
+        }
     }
 }
 

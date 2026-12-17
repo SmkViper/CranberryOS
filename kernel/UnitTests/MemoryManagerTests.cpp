@@ -60,11 +60,39 @@ namespace UnitTests::MemoryManager
 
         // SetPageGlobalDirectory modifies system state in a way that would likely screw things up, so not really
         // able to be tested
+
+        /**
+         * Testing basic KernelMalloc/Free behavior
+         */
+        void KernelMallocFreeTests()
+        {
+            auto* const poriginalMemory = ::MemoryManager::KernelMalloc(sizeof(uint32_t));
+            EmitTestResult(poriginalMemory != nullptr, "MemoryManager::KernelMalloc returns non-null");
+
+            // read/write to ensure we have access to the memory
+            constexpr auto testValue = 0xFEFE'ABCDU;
+            // using volatile to try to ensure the values are written and read and not cached
+            auto volatile* const ptestMemory = std::bit_cast<uint32_t volatile*>(poriginalMemory);
+            *ptestMemory = testValue;
+            EmitTestResult(*ptestMemory == testValue, "MemoryManager::KernelMalloc memory read/write");
+
+            auto* const potherMemory = ::MemoryManager::KernelMalloc(sizeof(uint32_t));
+            EmitTestResult(potherMemory != poriginalMemory, "MemoryManager::KernelMalloc returns seperate pointer");
+
+            ::MemoryManager::KernelFree(poriginalMemory);
+
+            auto* const preusedMemory = ::MemoryManager::KernelMalloc(sizeof(uint32_t));
+            EmitTestResult(preusedMemory == poriginalMemory, "MemoryManager::KernelMalloc reused free memory");
+
+            ::MemoryManager::KernelFree(preusedMemory);
+            ::MemoryManager::KernelFree(potherMemory);
+        }
     }
 
     void Run()
     {
         AllocateAndFreeKernelPageTests();
+        KernelMallocFreeTests();
     }
 }
 // NOLINTEND(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)
