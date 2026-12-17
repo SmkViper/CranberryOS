@@ -11,6 +11,58 @@
 // #TODO: Need to flag these as "weak" so users can override them (though the kernel likely won't)
 
 /**
+ * Allocates memory from the memory system
+ * 
+ * @param __aSize Size of the block to allocate
+ * 
+ * @return The allocated block
+ */
+void* operator new(std::size_t __aSize);
+
+/**
+ * Allocates memory from the memory system (array overload)
+ * 
+ * @param __aSize Size of the block to allocate
+ * 
+ * @return The allocated block
+ */
+void* operator new[](std::size_t __aSize);
+
+// #TODO: nothrow versions
+
+/**
+ * Return memory to the memory system
+ * 
+ * @param __apBlock pointer to the block to return
+ */
+void operator delete(void* __apBlock) noexcept;
+
+/**
+ * Return an array allocated block to the memory system
+ * 
+ * @param __apBlock pointer to the first element to return
+ */
+void operator delete[](void* __apBlock) noexcept;
+
+/**
+ * Return memory to the memory system with a size hint
+ * 
+ * @param __apBlock pointer to the block to return
+ * @param __aSize Size of the block being deleted
+ */
+void operator delete(void* __apBlock, std::size_t __aSize) noexcept;
+
+/**
+ * Return an array allocated block to the memory system with a size hint
+ * 
+ * @param __apBlock pointer to the first element to return
+ * @param __aSize Size of the block being deleted
+ */
+void operator delete[](void* __apBlock, std::size_t __aSize) noexcept;
+
+// #TODO: over-aligned new/delete
+
+/**
  * Placement new (no allocation, constructs in place)
  * 
  * @param __aSize The size of memory to "allocate"
@@ -43,36 +95,6 @@ inline void operator delete(void* /*__apPtr*/, void* /*__apPlace*/) noexcept {}
  * @param __apPlace The block that was to be "allocated" into
  */
 inline void operator delete[](void* /*__apPtr*/, void* /*__apPlace*/) noexcept {}
-
-/**
- * Return memory to the memory system
- * 
- * @param __apBlock pointer to the block to return
- */
-void operator delete(void* __apBlock) noexcept; // NOLINT(cert-dcl54-cpp,hicpp-new-delete-operators,misc-new-delete-overloads)
-
-/**
- * Return an array allocated block to the memory system
- * 
- * @param __apBlock pointer to the first element to return
- */
-void operator delete[](void* __apBlock) noexcept; // NOLINT(cert-dcl54-cpp,hicpp-new-delete-operators,misc-new-delete-overloads)
-
-/**
- * Return memory to the memory system with a size hint
- * 
- * @param __apBlock pointer to the block to return
- * @param __aSize Size of the block being deleted
- */
-void operator delete(void* __apBlock, std::size_t __aSize) noexcept; // NOLINT(cert-dcl54-cpp,hicpp-new-delete-operators,misc-new-delete-overloads)
-
-/**
- * Return an array allocated block to the memory system with a size hint
- * 
- * @param __apBlock pointer to the first element to return
- * @param __aSize Size of the block being deleted
- */
-void operator delete[](void* __apBlock, std::size_t __aSize) noexcept; // NOLINT(cert-dcl54-cpp,hicpp-new-delete-operators,misc-new-delete-overloads)
 
 #endif // __KERNEL_STDLIB_NEW__
 
