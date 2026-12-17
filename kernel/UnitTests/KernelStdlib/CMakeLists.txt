@@ -6,6 +6,7 @@ target_sources(kernel8.elf
         CLimitsTests.cpp
         CStdDefTests.cpp
         CStdIntTests.cpp
+        CStdLibTests.h CStdLibTests.cpp
         CStringTests.h CStringTests.cpp
         ExceptionTests.h ExceptionTests.cpp
         NewTests.h NewTests.cpp

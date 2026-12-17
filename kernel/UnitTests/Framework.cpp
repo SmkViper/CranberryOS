@@ -9,6 +9,7 @@
 #include "AArch64/MemoryPageTablesTests.h"
 #include "AArch64/SystemRegistersTests.h"
 #include "KernelStdlib/BitsetTests.h"
+#include "KernelStdlib/CStdLibTests.h"
 #include "KernelStdlib/CStringTests.h"
 #include "KernelStdlib/ExceptionTests.h"
 #include "KernelStdlib/NewTests.h"
@@ -191,6 +192,7 @@ namespace UnitTests
         // No runtime tests for climits
         // No runtime tests for cstddef
         // No runtime tests for cstdint
+        KernelStdlib::CStdLib::Run();
         KernelStdlib::CString::Run();
         KernelStdlib::Exception::Run();
         KernelStdlib::New::Run();
