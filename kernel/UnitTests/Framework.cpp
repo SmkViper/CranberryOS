@@ -15,6 +15,7 @@
 #include "KernelStdlib/TypeInfoTests.h"
 #include "KernelStdlib/UtilityTests.h"
 #include "MemoryManagement/SimpleAllocatorTests.h"
+#include "MemoryManagement/SimpleBufferAllocatorTests.h"
 #include "BigEndianTests.h"
 #include "MemoryManagerTests.h"
 #include "PointerTypesTests.h"
@@ -198,6 +199,7 @@ namespace UnitTests
         KernelStdlib::Utility::Run();
 
         MemoryManagement::SimpleAllocator::Run();
+        MemoryManagement::SimpleBufferAllocator::Run();
 
         BigEndian::Run();
         // #TODO: Debug.h/cpp untested (not sure if testable)
