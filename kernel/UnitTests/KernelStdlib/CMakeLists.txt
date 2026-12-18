@@ -9,6 +9,7 @@ target_sources(kernel8.elf
         CStdLibTests.h CStdLibTests.cpp
         CStringTests.h CStringTests.cpp
         ExceptionTests.h ExceptionTests.cpp
+        MemoryTests.h MemoryTests.cpp
         NewTests.h NewTests.cpp
         TypeInfoTests.h TypeInfoTests.cpp
         TypeTraitsTests.cpp

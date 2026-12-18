@@ -58,9 +58,14 @@ namespace UnitTests::KernelStdlib::New
             // the entire point of this test is memory management, so silence the linter here
             // NOLINTBEGIN(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
 
-            constexpr auto arraySizeC = 5U;
+            constexpr auto arraySizeC = 10U;
             auto* parray = new uint32_t[arraySizeC];
             EmitTestResult(parray != nullptr, "array new returns non-null");
+
+            // our allocator will allocate after the previous one, so if this gets bashed, then the first call likely
+            // didn't allocate enough memory
+            constexpr auto guardValueC = 0xFEFE'FEFEU;
+            auto volatile* pguardBytes = new uint32_t{ guardValueC };
 
             for (auto curElement = 0U; curElement < arraySizeC; ++curElement)
             {
@@ -76,6 +81,9 @@ namespace UnitTests::KernelStdlib::New
             }
             EmitTestResult(invalidEntries == 0, "array new read/write");
 
+            EmitTestResult(*pguardBytes == guardValueC, "array new allocated enough - guard clean");
+
+            delete pguardBytes;
             delete [] parray;
 
             // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)

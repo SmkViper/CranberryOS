@@ -12,6 +12,7 @@
 #include "KernelStdlib/CStdLibTests.h"
 #include "KernelStdlib/CStringTests.h"
 #include "KernelStdlib/ExceptionTests.h"
+#include "KernelStdlib/MemoryTests.h"
 #include "KernelStdlib/NewTests.h"
 #include "KernelStdlib/TypeInfoTests.h"
 #include "KernelStdlib/UtilityTests.h"
@@ -195,6 +196,7 @@ namespace UnitTests
         KernelStdlib::CStdLib::Run();
         KernelStdlib::CString::Run();
         KernelStdlib::Exception::Run();
+        KernelStdlib::Memory::Run();
         KernelStdlib::New::Run();
         KernelStdlib::TypeInfo::Run();
         // No runtime tests for type_traits

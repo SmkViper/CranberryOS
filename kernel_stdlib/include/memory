@@ -1,0 +1,221 @@
+// This is a "system" file, so we get to use reserved identifiers
+// NOLINTBEGIN(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)
+// And we can modify the std namespace, because we're defining it
+// NOLINTBEGIN(cert-dcl58-cpp)
+// We have no file extension, likely causing clang-tidy to trip up here - we definitely don't want internal linkage
+// NOLINTBEGIN(misc-use-internal-linkage)
+
+#ifndef __KERNEL_STDLIB_MEMORY__
+#define __KERNEL_STDLIB_MEMORY__
+
+#include <cstdint>
+#include <type_traits>
+
+namespace std
+{
+    template<class __T>
+    struct allocator // NOLINT(cppcoreguidelines-special-member-functions,hicpp-special-member-functions)
+    {
+        using value_type = __T;
+        using size_type = std::size_t;
+        using difference_type = std::ptrdiff_t;
+        using propagate_on_container_move_assignment = std::true_type;
+
+        /**
+         * Default constructor
+         */
+        constexpr allocator() noexcept = default;
+
+        /**
+         * Copy constructor
+         * 
+         * @param __arOther The allocator to copy from
+         */
+        constexpr allocator(allocator const& __arOther) noexcept = default;
+
+        /**
+         * Converting copy constructor from another allocator
+         * 
+         * @param __arOther The allocator to copy from
+         */
+        template<class __TOther>
+        constexpr allocator(allocator<__TOther> const& /*__arOther*/) noexcept {}; // NOLINT(hicpp-explicit-conversions)
+
+        /**
+         * Destructor
+         */
+        constexpr ~allocator() = default;
+
+        /**
+         * Allocates space for a number of items
+         * 
+         * @param __aCount Number of items to allocate space for
+         * @return Allocated memory
+         */
+        constexpr __T* allocate(std::size_t const __aCount)
+        {
+            // #TODO: C++17 needs to pass through alignment, but we don't support overaligned allocation yet
+            // #TODO: Throw bad_array_new_length if this multiplication would overflow
+            return static_cast<__T*>(::operator new(__aCount * sizeof(__T)));
+        }
+
+        /**
+         * Frees space for the given items
+         * 
+         * @param __apPtr The allocated pointer returned from an earlier call to allocate()
+         * @param __aCount The number of items that were allocated
+         */
+        constexpr void deallocate(__T* const __apPtr, std::size_t const /*__aCount*/)
+        {
+            // #TODO: C++17 needs to pass through alignment, but we don't support overaligned allocation yet
+            ::operator delete(__apPtr);
+        }
+    };
+
+    /**
+     * Compares two allocators to see if they are equal
+     * 
+     * @param __aLHS First allocator to compare
+     * @param __aRHS Second allocator to compare
+     */
+    template<class __T1, class __T2>
+    constexpr bool operator==(allocator<__T1> const& /*__aLHS*/, allocator<__T2> const& /*__aRHS*/) noexcept
+    {
+        return true;
+    }
+
+    namespace __detail
+    {
+        template<class __T>
+        struct __get_pointer { using type = typename __T::pointer; };
+
+        template<class __T>
+        constexpr bool __has_pointer = requires{ typename __T::pointer; };
+
+        template<class __TAlloc, class __TValueType>
+        struct __pointer
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_pointer<__TAlloc>,
+                __get_pointer<__TAlloc>,
+                type_identity<__TValueType*>
+            >::type;
+        };
+    }
+
+    template<class __TAlloc>
+    struct allocator_traits
+    {
+        using allocator_type = __TAlloc;
+        using value_type = typename __TAlloc::value_type;
+        using pointer = __detail::__pointer<__TAlloc, value_type>::type;
+        //using const_pointer = /*#TODO*/;
+        //using void_pointer = /*#TODO*/;
+        //using const_void_pointer = /*#TODO*/;
+        //using difference_type = /*#TODO*/;
+        //using size_type = /*#TODO*/;
+        //using propagate_on_container_copy_assignment = /*#TODO*/;
+        //using propagate_on_container_move_assignment = /*#TODO*/;
+        //using propagate_on_container_swap = /*#TODO*/;
+        //using is_always_equal = /*#TODO*/;
+
+        //template<typename __T>
+        //using rebind_alloc = /*#TODO*/;
+
+        //template<typename __T>
+        //using rebind_traits = allocator_traits<rebind_alloc<_T>>;
+
+        /**
+         * Allocates space for the given number of items from the given allocator
+         * 
+         * @param __arAlloc The allocator to allocate from
+         * @param __aCount The number of items to allocate space for
+         * @return The allocated space
+         */
+        //static constexpr pointer allocate(__TAlloc& __arAlloc, size_type const __aCount)
+        //{
+        //    return __arAlloc.allocate(__aCount);
+        //}
+
+        /**
+         * Allocates space for the given number of items from the given allocator, with a hint
+         * 
+         * @param __arAlloc The allocator to allocate from
+         * @param __aCount The number of items to allocate space for
+         * @param __aHint Hint to pass through to the allocator
+         * @return The allocated space
+         */
+        //static constexpr pointer allocate(__TAlloc& __arAlloc, size_type const __aCount, const_void_pointer const __aHint)
+        //{
+        //    // TODO
+        //}
+
+        /**
+         * Frees space for the given items coming from the given allocator
+         * 
+         * @param __arAlloc The allocator the items came from
+         * @param __aPtr The pointer to the items to free
+         * @param __aCount The number of items that were allocated
+         */
+        //static constexpr void deallocate(__TAlloc& __arAlloc, pointer const __aPtr, size_type const __aCount)
+        //{
+        //    __arAlloc.deallocate(__aPtr, __aCount);
+        //}
+
+        /**
+         * Constructs the object with the given arguments and allocator
+         * 
+         * @param __arAlloc The allocator the item came from
+         * @param __apPtr The object to construct
+         * @param __arrArgs The arguments to pass to the constructor
+         */
+        //template<class __T, class... __TArgs>
+        //static constexpr void construct(__TAlloc& __arAlloc, __T* __apPtr, __TArgs&&... __arrArgs)
+        //{
+        //    // TODO
+        //}
+
+        /**
+         * Destructs the object with the given allocator
+         * 
+         * @param __arAlloc The allocator the item came from
+         * @param __apPtr The object to destroy
+         */
+        //template<class __T>
+        //static constexpr void destroy(__TAlloc& __arAlloc, __T* __apPtr)
+        //{
+        //    // TODO
+        //}
+
+        /**
+         * Obtains the maximum theoretical allocation size from the allocator
+         * 
+         * @param __arAlloc The allocator to get the maximum size from
+         * @return The maximum allocation size
+         */
+        //static constexpr size_type max_size(__TAlloc const& __arAlloc) noexcept
+        //{
+        //    // TODO
+        //}
+
+        /**
+         * Copy construcs the allocator given, returning the copy
+         * 
+         * @param __arAlloc Allocator to copy
+         * @return The copied allocator
+         */
+        //static constexpr __TAlloc select_on_container_copy_construction(__TAlloc const& __arAlloc)
+        //{
+        //    // TODO
+        //}
+    };
+}
+
+#endif // __KERNEL_STDLIB_MEMORY__
+
+// NOLINTEND(misc-use-internal-linkage)
+// NOLINTEND(cert-dcl58-cpp)
+// NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)

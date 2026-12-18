@@ -296,6 +296,18 @@ namespace std
      */
     template<class...>
     using void_t = void;
+
+    /**
+     * Provides a "type" alias that matches the type it is given (usually for template argument deduction)
+     */
+    template<class __T>
+    struct type_identity { using type = __T; };
+
+    /**
+     * Is the type it is given as its template parameter
+     */
+    template<class __T>
+    using type_identity_t = type_identity<__T>::type; // NOLINT(modernize-type-traits)
 }
 
 #endif // __KERNEL_STDLIB_TYPE_TRAITS__

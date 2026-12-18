@@ -201,6 +201,19 @@ namespace UnitTests::KernelStdlib::TypeTraits
 
         static_assert(!TestEnableIf<int>(), "Unexpected result from enable_if");
         static_assert(TestEnableIf<int&>(), "Unexpected result from enable_if");
+
+        ///////////////////////////////////////////////////////////////////////
+        // std::void_t
+        ///////////////////////////////////////////////////////////////////////
+
+        static_assert(std::is_same_v<std::void_t<int>, void>, "Unexpected result from void_t");
+        static_assert(std::is_same_v<std::void_t<int, float, bool>, void>, "Unexpected result from void_t");
+
+        ///////////////////////////////////////////////////////////////////////
+        // std::type_identity
+        ///////////////////////////////////////////////////////////////////////
+
+        static_assert(std::is_same_v<std::type_identity_t<int>, int>, "Unexpected result from type_identity");
     }
 }
 // NOLINTEND(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)

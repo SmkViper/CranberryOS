@@ -11,6 +11,7 @@ set(HEADER_LIST
     "include/cstring"
     "include/exception"
     "include/limits.h"
+    "include/memory"
     "include/new"
     "include/stddef.h"
     "include/stdint.h"

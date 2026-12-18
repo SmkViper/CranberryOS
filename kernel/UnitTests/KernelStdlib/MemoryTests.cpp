@@ -1,0 +1,130 @@
+#include "MemoryTests.h"
+
+#include <cstdint>
+#include <memory>
+// Technically needed for placement new, but for some reason clang-tidy doesn't pick up on that
+#include <new> // NOLINT(misc-include-cleaner)
+#include <type_traits>
+
+#include "../Framework.h"
+
+namespace UnitTests::KernelStdlib::Memory
+{
+    namespace
+    {
+        template<typename T>
+        struct SpecialPtr {};
+
+        // a "full" allocator that defines everything to ensure that allocator_traits uses custom overrides
+        template<typename T>
+        struct FullAllocator
+        {
+            using value_type = T;
+            using pointer = SpecialPtr<T>;
+        };
+
+        // std::allocator is basically a minimal allocator, so we can use it to ensure that allocator_traits is
+        // exposing appropriate fallbacks
+
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::allocator_type,
+                std::allocator<int>
+            >, "Unexpected allocator_type"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::value_type,
+                int
+            >, "Unexpected value_type"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::pointer,
+                int*
+            >, "Unexpected pointer fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<FullAllocator<int>>::pointer,
+                SpecialPtr<int>
+            >, "Unexpected pointer"
+        );
+
+        // #TODO remaining static checks
+
+        /**
+         * Testing allocator allocate/delete behavior
+         */
+        void AllocatorAllocateDelete()
+        {
+            // the entire point of this test is memory management, so silence the linter here
+            // NOLINTBEGIN(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
+
+            auto allocator = std::allocator<uint32_t>{};
+
+            auto* const pmemory = allocator.allocate(1);
+            EmitTestResult(pmemory != nullptr, "allocator::allocate returns non-null");
+
+            // read/write to ensure we have access to the memory
+            constexpr auto testValue = 0xFEFE'ABCDU;
+            new (pmemory) uint32_t{ testValue }; // #TODO: Use construct or construct_at instead of placement new
+            EmitTestResult(*pmemory == testValue, "allocator memory read/write");
+
+            allocator.deallocate(pmemory, 1);
+
+            // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
+        }
+
+        /**
+         * Testing allocator allocate/delete array behavior
+         */
+        void AllocatorAllocateDeleteArray()
+        {
+            // the entire point of this test is memory management, so silence the linter here
+            // NOLINTBEGIN(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
+
+            auto allocator = std::allocator<uint32_t>{};
+            constexpr auto arraySizeC = 10U;
+
+            auto* const pmemory = allocator.allocate(arraySizeC);
+            EmitTestResult(pmemory != nullptr, "allocator::allocate array returns non-null");
+            
+            // our allocator will allocate after the previous one, so if this gets bashed, then the first call likely
+            // didn't allocate enough memory
+            constexpr auto guardValueC = 0xFEFE'FEFEU;
+            auto* const pguardBytes = allocator.allocate(1);
+            // #TODO: Use construct or construct_at instead of placement new
+            auto volatile* const pvolatileGuard = new (pguardBytes) uint32_t{ guardValueC };
+
+            // read/write to ensure we have access to the memory
+            auto mismatchedReads = 0U;
+            for (auto curIndex = 0U; curIndex < arraySizeC; ++curIndex)
+            {
+                // go through a volatile to try to ensure the compiler doesn't optimize out the test
+                // #TODO: Use construct or construct_at instead of placement new
+                auto volatile* const pvolatileRead = new (pmemory) uint32_t{ curIndex };
+                if (*pvolatileRead != curIndex)
+                {
+                    ++mismatchedReads;
+                }
+            }
+            EmitTestResult(mismatchedReads == 0, "allocator array memory read/write");
+
+            EmitTestResult(*pvolatileGuard == guardValueC, "allocator array allocated enough - guard clean");
+
+            allocator.deallocate(pguardBytes, 1);
+            allocator.deallocate(pmemory, arraySizeC);
+
+            // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
+        }
+    }
+
+    void Run()
+    {
+        AllocatorAllocateDelete();
+        AllocatorAllocateDeleteArray();
+    }
+}
