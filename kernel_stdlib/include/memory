@@ -108,8 +108,8 @@ namespace std
         using element_type = __pointer_traits_detail::__element_type<__T>::type;
         using difference_type = __pointer_traits_detail::__difference_type<__T>::type;
 
-        template<class __U>
-        using rebind = __pointer_traits_detail::__rebind<__T, __U>::type;
+        template<class __TU>
+        using rebind = __pointer_traits_detail::__rebind<__T, __TU>::type;
 
         /**
          * Obtains a dereferencable pointer to the given element
@@ -120,6 +120,29 @@ namespace std
         static constexpr pointer pointer_to(element_type& __arElement)
         {
             return __T::pointer_to(__arElement);
+        }
+    };
+
+    template<class __T>
+    struct pointer_traits<__T*>
+    {
+        using pointer = __T*;
+        using element_type = __T;
+        using difference_type = ptrdiff_t;
+
+        template<class __TU>
+        using rebind = __TU*;
+
+        /**
+         * Obtains a dereferencable pointer to the given element
+         * 
+         * @param __arElement The element to get a pointer to
+         * @return A dereferenceable pointer to the element
+         */
+        static constexpr pointer pointer_to(element_type& __arElement) noexcept
+        {
+            // #TODO: call address_of instead
+            return &__arElement;
         }
     };
 
@@ -214,6 +237,25 @@ namespace std
                 type_identity<__TValueType*>
             >::type;
         };
+
+        template<class __T>
+        struct __get_const_pointer { using type = typename __T::const_pointer; };
+
+        template<class __T>
+        constexpr bool __has_const_pointer = requires{ typename __T::const_pointer; };
+
+        template<class __TAlloc, class __TPtr, class __TValue>
+        struct __const_pointer
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_const_pointer<__TAlloc>,
+                __get_const_pointer<__TAlloc>,
+                type_identity<typename pointer_traits<__TPtr>::template rebind<const __TValue>>
+            >::type;
+        };
     }
 
     template<class __TAlloc>
@@ -222,7 +264,7 @@ namespace std
         using allocator_type = __TAlloc;
         using value_type = typename __TAlloc::value_type;
         using pointer = __allocator_traits_detail::__pointer<__TAlloc, value_type>::type;
-        //using const_pointer = /*#TODO*/;
+        using const_pointer = __allocator_traits_detail::__const_pointer<__TAlloc, pointer, value_type>::type;
         //using void_pointer = /*#TODO*/;
         //using const_void_pointer = /*#TODO*/;
         //using difference_type = /*#TODO*/;

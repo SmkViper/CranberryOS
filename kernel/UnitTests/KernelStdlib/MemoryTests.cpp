@@ -41,6 +41,12 @@ namespace UnitTests::KernelStdlib::Memory
                 SpecialPtr<int>
             >, "Unexpected pointer"
         );
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<int*>::pointer,
+                int*
+            >, "Unexpected pointer (C++ ptr)"
+        );
 
         static_assert(
             std::is_same_v<
@@ -53,6 +59,12 @@ namespace UnitTests::KernelStdlib::Memory
                 std::pointer_traits<FullSpecialPtr<int>>::element_type,
                 int const
             >, "Unexpected element_type"
+        );
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<int*>::element_type,
+                int
+            >, "Unexpected element_type result (C++ ptr)"
         );
 
         static_assert(
@@ -67,6 +79,12 @@ namespace UnitTests::KernelStdlib::Memory
                 int16_t
             >, "Unexpected difference_type"
         );
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<int*>::difference_type,
+                std::ptrdiff_t
+            >, "Unexpected difference_type result (C++ ptr)"
+        );
 
         static_assert(
             std::is_same_v<
@@ -79,6 +97,12 @@ namespace UnitTests::KernelStdlib::Memory
                 std::pointer_traits<FullSpecialPtr<int>>::rebind<float>,
                 FullSpecialPtr<float const>
             >, "Unexpected rebind"
+        );
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<int*>::rebind<float>,
+                float*
+            >, "Unexpected rebind (C++ ptr)"
         );
 
         template<template<class> class TFancy>
@@ -96,6 +120,7 @@ namespace UnitTests::KernelStdlib::Memory
         {
             using value_type = T;
             using pointer = SpecialPtr<T>;
+            using const_pointer = SpecialPtr<float const>; // ensure we're not using pointer_traits
         };
 
         // std::allocator is basically a minimal allocator, so we can use it to ensure that allocator_traits is
@@ -126,6 +151,19 @@ namespace UnitTests::KernelStdlib::Memory
                 std::allocator_traits<FullAllocator<int>>::pointer,
                 SpecialPtr<int>
             >, "Unexpected pointer"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::const_pointer,
+                int const*
+            >, "Unexpected const_pointer fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<FullAllocator<int>>::const_pointer,
+                SpecialPtr<float const>
+            >, "Unexpected const_pointer"
         );
 
         // #TODO remaining static checks
