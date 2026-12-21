@@ -13,8 +13,38 @@
 
 namespace std
 {
-    namespace __detail
+    namespace __pointer_traits_detail
     {
+        // fallback: no element_type, and not a template specialization
+        template<class __TPtr>
+        struct __element_type_specialization {};
+
+        // fallback: is a template specialization, assume the first template parameter is the pointer type
+        template<template <class, class...> class __TSpecialization, class __TPtr, class... __TArgs>
+        struct __element_type_specialization<__TSpecialization<__TPtr, __TArgs...>>
+        {
+            using type = __TPtr;
+        };
+
+        template<class __T>
+        struct __get_element_type { using type = typename __T::element_type; };
+
+        template<class __T>
+        constexpr bool __has_element_type = requires{ typename __T::element_type; };
+
+        template<class __TPtr>
+        struct __element_type
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_element_type<__TPtr>, // element_type wins
+                __get_element_type<__TPtr>,
+                __element_type_specialization<__TPtr> // otherwise fall back to template specialization
+            >::type;
+        };
+
         template<class __T>
         struct __get_difference_type { using type = typename __T::difference_type; };
 
@@ -39,8 +69,8 @@ namespace std
     struct pointer_traits
     {
         using pointer = __T;
-        //using element_type = /*TODO*/;
-        using difference_type = __detail::__difference_type<__T>::type;
+        using element_type = __pointer_traits_detail::__element_type<__T>::type;
+        using difference_type = __pointer_traits_detail::__difference_type<__T>::type;
 
         //template<class __U>
         //using rebind = /*TODO*/;
@@ -117,7 +147,7 @@ namespace std
         return true;
     }
 
-    namespace __detail
+    namespace __allocator_traits_detail
     {
         template<class __T>
         struct __get_pointer { using type = typename __T::pointer; };
@@ -144,7 +174,7 @@ namespace std
     {
         using allocator_type = __TAlloc;
         using value_type = typename __TAlloc::value_type;
-        using pointer = __detail::__pointer<__TAlloc, value_type>::type;
+        using pointer = __allocator_traits_detail::__pointer<__TAlloc, value_type>::type;
         //using const_pointer = /*#TODO*/;
         //using void_pointer = /*#TODO*/;
         //using const_void_pointer = /*#TODO*/;

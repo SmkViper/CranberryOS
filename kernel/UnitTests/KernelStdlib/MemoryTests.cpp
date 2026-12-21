@@ -19,6 +19,7 @@ namespace UnitTests::KernelStdlib::Memory
         template<typename T>
         struct FullSpecialPtr
         {
+            using element_type = T const;
             using difference_type = int16_t;
         };
 
@@ -27,6 +28,19 @@ namespace UnitTests::KernelStdlib::Memory
                 std::pointer_traits<SpecialPtr<int>>::pointer,
                 SpecialPtr<int>
             >, "Unexpected pointer"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<SpecialPtr<int>>::element_type,
+                int
+            >, "Unexpected element_type specialization result"
+        );
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<FullSpecialPtr<int>>::element_type,
+                int const
+            >, "Unexpected element_type"
         );
 
         static_assert(
