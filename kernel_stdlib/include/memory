@@ -256,6 +256,44 @@ namespace std
                 type_identity<typename pointer_traits<__TPtr>::template rebind<const __TValue>>
             >::type;
         };
+
+        template<class __T>
+        struct __get_void_pointer { using type = typename __T::void_pointer; };
+
+        template<class __T>
+        constexpr bool __has_void_pointer = requires{ typename __T::void_pointer; };
+
+        template<class __TAlloc, class __TPtr>
+        struct __void_pointer
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_void_pointer<__TAlloc>,
+                __get_void_pointer<__TAlloc>,
+                type_identity<typename pointer_traits<__TPtr>::template rebind<void>>
+            >::type;
+        };
+
+        template<class __T>
+        struct __get_const_void_pointer { using type = typename __T::const_void_pointer; };
+
+        template<class __T>
+        constexpr bool __has_const_void_pointer = requires{ typename __T::const_void_pointer; };
+
+        template<class __TAlloc, class __TPtr>
+        struct __const_void_pointer
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_const_void_pointer<__TAlloc>,
+                __get_const_void_pointer<__TAlloc>,
+                type_identity<typename pointer_traits<__TPtr>::template rebind<void const>>
+            >::type;
+        };
     }
 
     template<class __TAlloc>
@@ -265,8 +303,8 @@ namespace std
         using value_type = typename __TAlloc::value_type;
         using pointer = __allocator_traits_detail::__pointer<__TAlloc, value_type>::type;
         using const_pointer = __allocator_traits_detail::__const_pointer<__TAlloc, pointer, value_type>::type;
-        //using void_pointer = /*#TODO*/;
-        //using const_void_pointer = /*#TODO*/;
+        using void_pointer = __allocator_traits_detail::__void_pointer<__TAlloc, pointer>::type;
+        using const_void_pointer = __allocator_traits_detail::__const_void_pointer<__TAlloc, pointer>::type;
         //using difference_type = /*#TODO*/;
         //using size_type = /*#TODO*/;
         //using propagate_on_container_copy_assignment = /*#TODO*/;
