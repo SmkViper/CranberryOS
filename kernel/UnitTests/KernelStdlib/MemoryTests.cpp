@@ -123,6 +123,7 @@ namespace UnitTests::KernelStdlib::Memory
             using const_pointer = SpecialPtr<float const>; // ensure we're not using pointer_traits
             using void_pointer = SpecialPtr<float>; // ensure we're not using pointer_traits
             using const_void_pointer = SpecialPtr<double>; // ensure we're not using pointer_traits
+            using difference_type = int16_t;
         };
 
         // std::allocator is basically a minimal allocator, so we can use it to ensure that allocator_traits is
@@ -192,6 +193,19 @@ namespace UnitTests::KernelStdlib::Memory
                 std::allocator_traits<FullAllocator<int>>::const_void_pointer,
                 SpecialPtr<double>
             >, "Unexpected const_void_pointer"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::difference_type,
+                std::ptrdiff_t
+            >, "Unexpected difference_type fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<FullAllocator<int>>::difference_type,
+                int16_t
+            >, "Unexpected difference_type"
         );
 
         // #TODO remaining static checks

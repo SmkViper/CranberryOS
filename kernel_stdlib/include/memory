@@ -294,6 +294,25 @@ namespace std
                 type_identity<typename pointer_traits<__TPtr>::template rebind<void const>>
             >::type;
         };
+
+        template<class __T>
+        struct __get_difference_type { using type = typename __T::difference_type; };
+
+        template<class __T>
+        constexpr bool __has_difference_type = requires{ typename __T::difference_type; };
+
+        template<class __TAlloc, class __TPtr>
+        struct __difference_type
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_difference_type<__TAlloc>,
+                __get_difference_type<__TAlloc>,
+                type_identity<typename pointer_traits<__TPtr>::difference_type>
+            >::type;
+        };
     }
 
     template<class __TAlloc>
@@ -305,7 +324,7 @@ namespace std
         using const_pointer = __allocator_traits_detail::__const_pointer<__TAlloc, pointer, value_type>::type;
         using void_pointer = __allocator_traits_detail::__void_pointer<__TAlloc, pointer>::type;
         using const_void_pointer = __allocator_traits_detail::__const_void_pointer<__TAlloc, pointer>::type;
-        //using difference_type = /*#TODO*/;
+        using difference_type = __allocator_traits_detail::__difference_type<__TAlloc, pointer>::type;
         //using size_type = /*#TODO*/;
         //using propagate_on_container_copy_assignment = /*#TODO*/;
         //using propagate_on_container_move_assignment = /*#TODO*/;
