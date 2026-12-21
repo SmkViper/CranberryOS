@@ -110,6 +110,17 @@ namespace std
 
         template<class __U>
         using rebind = __pointer_traits_detail::__rebind<__T, __U>::type;
+
+        /**
+         * Obtains a dereferencable pointer to the given element
+         * 
+         * @param __arElement The element to get a pointer to
+         * @return A dereferenceable pointer to the element
+         */
+        static constexpr pointer pointer_to(element_type& __arElement)
+        {
+            return __T::pointer_to(__arElement);
+        }
     };
 
     template<class __T>

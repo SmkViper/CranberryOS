@@ -14,7 +14,12 @@ namespace UnitTests::KernelStdlib::Memory
     namespace
     {
         template<typename T>
-        struct SpecialPtr {};
+        struct SpecialPtr
+        {
+            static constexpr SpecialPtr<T> pointer_to(T& arValue) { return SpecialPtr{ &arValue }; }
+
+            T* pValue = nullptr;
+        };
 
         template<typename T>
         struct FullSpecialPtr
@@ -24,6 +29,10 @@ namespace UnitTests::KernelStdlib::Memory
 
             template<typename TU>
             using rebind = FullSpecialPtr<TU const>;
+
+            static constexpr FullSpecialPtr<T> pointer_to(T& arValue) { return SpecialPtr{ &arValue }; }
+
+            T* pValue = nullptr;
         };
 
         static_assert(
@@ -71,6 +80,15 @@ namespace UnitTests::KernelStdlib::Memory
                 FullSpecialPtr<float const>
             >, "Unexpected rebind"
         );
+
+        template<template<class> class TFancy>
+        constexpr bool PointerToGetsExpectedValue()
+        {
+            int local = 0;
+            return TFancy<int>::pointer_to(local).pValue == &local;
+        }
+
+        static_assert(PointerToGetsExpectedValue<SpecialPtr>(), "Unexpected pointer_to");
 
         // a "full" allocator that defines everything to ensure that allocator_traits uses custom overrides
         template<typename T>
