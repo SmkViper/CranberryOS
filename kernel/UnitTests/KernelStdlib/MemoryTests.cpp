@@ -21,6 +21,9 @@ namespace UnitTests::KernelStdlib::Memory
         {
             using element_type = T const;
             using difference_type = int16_t;
+
+            template<typename TU>
+            using rebind = FullSpecialPtr<TU const>;
         };
 
         static_assert(
@@ -54,6 +57,19 @@ namespace UnitTests::KernelStdlib::Memory
                 std::pointer_traits<FullSpecialPtr<int>>::difference_type,
                 int16_t
             >, "Unexpected difference_type"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<SpecialPtr<int>>::rebind<float>,
+                SpecialPtr<float>
+            >, "Unexpected rebind fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<FullSpecialPtr<int>>::rebind<float>,
+                FullSpecialPtr<float const>
+            >, "Unexpected rebind"
         );
 
         // a "full" allocator that defines everything to ensure that allocator_traits uses custom overrides
