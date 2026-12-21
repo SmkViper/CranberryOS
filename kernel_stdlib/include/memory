@@ -13,6 +13,39 @@
 
 namespace std
 {
+    namespace __detail
+    {
+        template<class __T>
+        struct __get_difference_type { using type = typename __T::difference_type; };
+
+        template<class __T>
+        constexpr bool __has_difference_type = requires{ typename __T::difference_type; };
+
+        template<class __TPtr>
+        struct __difference_type
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_difference_type<__TPtr>,
+                __get_difference_type<__TPtr>,
+                type_identity<std::ptrdiff_t>
+            >::type;
+        };
+    }
+
+    template<class __T>
+    struct pointer_traits
+    {
+        using pointer = __T;
+        //using element_type = /*TODO*/;
+        using difference_type = __detail::__difference_type<__T>::type;
+
+        //template<class __U>
+        //using rebind = /*TODO*/;
+    };
+
     template<class __T>
     struct allocator // NOLINT(cppcoreguidelines-special-member-functions,hicpp-special-member-functions)
     {

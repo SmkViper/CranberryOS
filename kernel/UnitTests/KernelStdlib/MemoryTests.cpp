@@ -1,5 +1,6 @@
 #include "MemoryTests.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 // Technically needed for placement new, but for some reason clang-tidy doesn't pick up on that
@@ -14,6 +15,32 @@ namespace UnitTests::KernelStdlib::Memory
     {
         template<typename T>
         struct SpecialPtr {};
+
+        template<typename T>
+        struct FullSpecialPtr
+        {
+            using difference_type = int16_t;
+        };
+
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<SpecialPtr<int>>::pointer,
+                SpecialPtr<int>
+            >, "Unexpected pointer"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<SpecialPtr<int>>::difference_type,
+                std::ptrdiff_t
+            >, "Unexpected difference_type fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::pointer_traits<FullSpecialPtr<int>>::difference_type,
+                int16_t
+            >, "Unexpected difference_type"
+        );
 
         // a "full" allocator that defines everything to ensure that allocator_traits uses custom overrides
         template<typename T>
