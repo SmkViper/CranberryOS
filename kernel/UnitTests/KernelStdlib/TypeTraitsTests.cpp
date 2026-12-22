@@ -133,6 +133,38 @@ namespace UnitTests::KernelStdlib::TypeTraits
         static_assert(!std::is_trivially_copyable_v<VirtualStruct>, "Unexpected result from is_trivially_copyable with struct with virtual");
 
         ///////////////////////////////////////////////////////////////////////
+        // std::type_identity
+        ///////////////////////////////////////////////////////////////////////
+
+        static_assert(std::is_same_v<std::type_identity_t<int>, int>, "Unexpected result from type_identity");
+
+        ///////////////////////////////////////////////////////////////////////
+        // std::make_signed
+        ///////////////////////////////////////////////////////////////////////
+
+        enum TestUnsignedEnum : uint16_t {};
+
+        static_assert(std::is_same_v<std::make_signed_t<unsigned char>, signed char>, "Unexpected result from make_signed for unsigned char");
+        static_assert(std::is_same_v<std::make_signed_t<unsigned short>, short>, "Unexpected result from make_signed for unsigned short");
+        static_assert(std::is_same_v<std::make_signed_t<unsigned int>, int>, "Unexpected result from make_signed for unsigned int");
+        static_assert(std::is_same_v<std::make_signed_t<unsigned long>, long>, "Unexpected result from make_signed for unsigned long");
+        static_assert(std::is_same_v<std::make_signed_t<unsigned long long>, long long>, "Unexpected result from make_signed for unsigned long long");
+        static_assert(std::is_same_v<std::make_signed_t<TestUnsignedEnum>, int16_t>, "Unexpected result from make_signed for unsigned enum");
+
+        ///////////////////////////////////////////////////////////////////////
+        // std::make_unsigned
+        ///////////////////////////////////////////////////////////////////////
+
+        enum TestSignedEnum : int16_t {};
+
+        static_assert(std::is_same_v<std::make_unsigned_t<signed char>, unsigned char>, "Unexpected result from make_unsigned for signed char");
+        static_assert(std::is_same_v<std::make_unsigned_t<short>, unsigned short>, "Unexpected result from make_unsigned for short");
+        static_assert(std::is_same_v<std::make_unsigned_t<int>, unsigned int>, "Unexpected result from make_unsigned for int");
+        static_assert(std::is_same_v<std::make_unsigned_t<long>, unsigned long>, "Unexpected result from make_unsigned for long");
+        static_assert(std::is_same_v<std::make_unsigned_t<long long>, unsigned long long>, "Unexpected result from make_unsigned for long long");
+        static_assert(std::is_same_v<std::make_unsigned_t<TestSignedEnum>, uint16_t>, "Unexpected result from make_unsigned for signed enum");
+
+        ///////////////////////////////////////////////////////////////////////
         // std::remove_reference
         ///////////////////////////////////////////////////////////////////////
 
@@ -208,12 +240,6 @@ namespace UnitTests::KernelStdlib::TypeTraits
 
         static_assert(std::is_same_v<std::void_t<int>, void>, "Unexpected result from void_t");
         static_assert(std::is_same_v<std::void_t<int, float, bool>, void>, "Unexpected result from void_t");
-
-        ///////////////////////////////////////////////////////////////////////
-        // std::type_identity
-        ///////////////////////////////////////////////////////////////////////
-
-        static_assert(std::is_same_v<std::type_identity_t<int>, int>, "Unexpected result from type_identity");
     }
 }
 // NOLINTEND(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)
