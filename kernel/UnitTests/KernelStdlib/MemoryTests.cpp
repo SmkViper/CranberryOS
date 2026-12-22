@@ -300,6 +300,19 @@ namespace UnitTests::KernelStdlib::Memory
             >, "Unexpected rebind_alloc"
         );
 
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::rebind_traits<float>,
+                std::allocator_traits<std::allocator<float>>
+            >, "Unexpected rebind_traits with rebind_alloc fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<FullAllocator<int>>::rebind_traits<float>,
+                std::allocator_traits<FullAllocator<int const>>
+            >, "Unexpected rebind_traits"
+        );
+
         // #TODO remaining static checks
 
         /**
