@@ -1,6 +1,7 @@
 #include "UtilityTests.h"
 
 #include <cstdint>
+#include <type_traits>
 #include <utility>
 #include "../Framework.h"
 
@@ -8,6 +9,8 @@ namespace UnitTests::KernelStdlib::Utility
 {
     namespace
     {
+        static_assert(std::is_same_v<decltype(std::declval<int>()), int&&>, "Unexpected result from declval()");
+
         struct MoveCopyCountStruct
         {
             MoveCopyCountStruct() = default;

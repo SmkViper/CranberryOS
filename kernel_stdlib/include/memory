@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <type_traits>
+#include <utility>
 
 namespace std
 {
@@ -329,7 +330,7 @@ namespace std
             using type = conditional_t<
                 __has_size_type<__TAlloc>,
                 __get_size_type<__TAlloc>,
-                make_signed<__TDiffType>
+                make_unsigned<__TDiffType>
             >::type;
         };
 
@@ -441,6 +442,12 @@ namespace std
                 __rebind_specialization<__TAlloc, __TU>
             >::type;
         };
+
+        template<class __TAlloc, class __TSizeType, class __TConstVoidPointer>
+        constexpr bool __has_allocate_hint = requires
+        {
+            declval<__TAlloc>().allocate(declval<__TSizeType>(), declval<__TConstVoidPointer>());
+        };
     }
 
     template<class __TAlloc>
@@ -472,10 +479,10 @@ namespace std
          * @param __aCount The number of items to allocate space for
          * @return The allocated space
          */
-        //static constexpr pointer allocate(__TAlloc& __arAlloc, size_type const __aCount)
-        //{
-        //    return __arAlloc.allocate(__aCount);
-        //}
+        static constexpr pointer allocate(__TAlloc& __arAlloc, size_type const __aCount)
+        {
+            return __arAlloc.allocate(__aCount);
+        }
 
         /**
          * Allocates space for the given number of items from the given allocator, with a hint
@@ -485,10 +492,17 @@ namespace std
          * @param __aHint Hint to pass through to the allocator
          * @return The allocated space
          */
-        //static constexpr pointer allocate(__TAlloc& __arAlloc, size_type const __aCount, const_void_pointer const __aHint)
-        //{
-        //    // TODO
-        //}
+        static constexpr pointer allocate(__TAlloc& __arAlloc, size_type const __aCount, const_void_pointer const __aHint)
+        {
+            if constexpr (__allocator_traits_detail::__has_allocate_hint<__TAlloc, size_type, const_void_pointer>)
+            {
+                return __arAlloc.allocate(__aCount, __aHint);
+            }
+            else
+            {
+                return __arAlloc.allocate(__aCount);
+            }
+        }
 
         /**
          * Frees space for the given items coming from the given allocator
@@ -497,10 +511,10 @@ namespace std
          * @param __aPtr The pointer to the items to free
          * @param __aCount The number of items that were allocated
          */
-        //static constexpr void deallocate(__TAlloc& __arAlloc, pointer const __aPtr, size_type const __aCount)
-        //{
-        //    __arAlloc.deallocate(__aPtr, __aCount);
-        //}
+        static constexpr void deallocate(__TAlloc& __arAlloc, pointer const __aPtr, size_type const __aCount)
+        {
+            __arAlloc.deallocate(__aPtr, __aCount);
+        }
 
         /**
          * Constructs the object with the given arguments and allocator

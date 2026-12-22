@@ -1,5 +1,6 @@
 #include "MemoryTests.h"
 
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -123,8 +124,7 @@ namespace UnitTests::KernelStdlib::Memory
             using const_pointer = SpecialPtr<float const>; // ensure we're not using pointer_traits
             using void_pointer = SpecialPtr<float>; // ensure we're not using pointer_traits
             using const_void_pointer = SpecialPtr<double>; // ensure we're not using pointer_traits
-            using difference_type = int16_t;
-            using size_type = uint8_t;
+            // skipping difference_type and size type since std::allocator defines them, so this is the fallback
 
             using propagate_on_container_copy_assignment = std::true_type;
             // skipping move_assignment one since std::allocator defines it, so this is the fallback
@@ -208,29 +208,31 @@ namespace UnitTests::KernelStdlib::Memory
             >, "Unexpected const_void_pointer"
         );
 
+        // in this case, std::allocator defines it, so we let FullAllocator be the fallback
         static_assert(
             std::is_same_v<
-                std::allocator_traits<std::allocator<int>>::difference_type,
+                std::allocator_traits<FullAllocator<int>>::difference_type,
                 std::ptrdiff_t
             >, "Unexpected difference_type fallback"
         );
         static_assert(
             std::is_same_v<
-                std::allocator_traits<FullAllocator<int>>::difference_type,
-                int16_t
+                std::allocator_traits<std::allocator<int>>::difference_type,
+                std::ptrdiff_t
             >, "Unexpected difference_type"
         );
 
+        // in this case, std::allocator defines it, so we let FullAllocator be the fallback
         static_assert(
             std::is_same_v<
-                std::allocator_traits<std::allocator<int>>::size_type,
+                std::allocator_traits<FullAllocator<int>>::size_type,
                 std::size_t
             >, "Unexpected size_type fallback"
         );
         static_assert(
             std::is_same_v<
-                std::allocator_traits<FullAllocator<int>>::size_type,
-                uint8_t
+                std::allocator_traits<std::allocator<int>>::size_type,
+                std::size_t
             >, "Unexpected size_type"
         );
 
@@ -313,8 +315,6 @@ namespace UnitTests::KernelStdlib::Memory
             >, "Unexpected rebind_traits"
         );
 
-        // #TODO remaining static checks
-
         /**
          * Testing allocator allocate/delete behavior
          */
@@ -380,11 +380,95 @@ namespace UnitTests::KernelStdlib::Memory
 
             // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
         }
+
+        /**
+         * Testing allocator_traits allocate/delete behavior
+         */
+        void TraitsAllocateDelete()
+        {
+            // the entire point of this test is memory management, so silence the linter here
+            // NOLINTBEGIN(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
+
+            auto allocator = std::allocator<uint32_t>{};
+            using traits = std::allocator_traits<decltype(allocator)>;
+
+            auto* const pmemory = traits::allocate(allocator, 1);
+            EmitTestResult(pmemory != nullptr, "allocator_traits::allocate returns non-null");
+
+            // read/write to ensure we have access to the memory
+            constexpr auto testValue = 0xFEFE'ABCDU;
+            new (pmemory) uint32_t{ testValue }; // #TODO: Use construct or construct_at instead of placement new
+            EmitTestResult(*pmemory == testValue, "allocator_traits memory read/write");
+
+            traits::deallocate(allocator, pmemory, 1);
+
+            // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
+        }
+
+        struct TestHintedAllocator
+        {
+            using value_type = unsigned int;
+
+            [[nodiscard]] value_type* allocate(std::size_t const aCount) const
+            {
+                EmitTestResult(pExpectedHint == nullptr, "HintedAllocator expects no hint");
+                return std::allocator<value_type>{}.allocate(aCount);
+            }
+
+            [[nodiscard]] value_type* allocate(std::size_t const aCount, void const* const apHint) const
+            {
+                EmitTestResult(pExpectedHint == apHint, "HintedAllocator expects hint");
+                return std::allocator<value_type>{}.allocate(aCount);
+            }
+
+            void deallocate(value_type* const apPtr, std::size_t const aCount) const // NOLINT(readability-convert-member-functions-to-static)
+            {
+                std::allocator<value_type>{}.deallocate(apPtr, aCount);
+            }
+
+            void const* pExpectedHint = nullptr; // if null, we don't expect a hint
+        };
+
+        /**
+         * Testing allocator_traits allocate (with hint)/delete behavior
+         */
+        void TraitsAllocateHintDelete()
+        {
+            // the entire point of this test is memory management, so silence the linter here
+            // NOLINTBEGIN(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
+
+            auto allocator = TestHintedAllocator{};
+            using traits = std::allocator_traits<decltype(allocator)>;
+
+            auto* const pmemory = traits::allocate(allocator, 1);
+            EmitTestResult(pmemory != nullptr, "allocator_traits::allocate (hinted allocator) returns non-null");
+
+            // read/write to ensure we have access to the memory
+            constexpr auto testValue = 0xFEFE'ABCDU;
+            new (pmemory) uint32_t{ testValue }; // #TODO: Use construct or construct_at instead of placement new
+            EmitTestResult(*pmemory == testValue, "allocator_traits (hinted allocator) memory read/write");
+
+            traits::deallocate(allocator, pmemory, 1);
+
+            auto const expectedHint = static_cast<uintptr_t>(0x1U);
+            allocator.pExpectedHint = std::bit_cast<void const*>(expectedHint);
+            auto* const phintedMemory = traits::allocate(allocator, 1, allocator.pExpectedHint);
+            EmitTestResult(phintedMemory != nullptr, "allocator_traits::allocate (hinted allocator with hint) returns non-null");
+
+            new (phintedMemory) uint32_t{ testValue }; // #TODO: Use construct or construct_at instead of placement new
+            EmitTestResult(*phintedMemory == testValue, "allocator_traits (hinted allocator with hint) memory read/write");
+
+            traits::deallocate(allocator, phintedMemory, 1);
+
+            // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
+        }
     }
 
     void Run()
     {
         AllocatorAllocateDelete();
         AllocatorAllocateDeleteArray();
+        TraitsAllocateDelete();
+        TraitsAllocateHintDelete();
     }
 }

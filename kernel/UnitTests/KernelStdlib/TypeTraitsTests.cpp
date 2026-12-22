@@ -196,6 +196,24 @@ namespace UnitTests::KernelStdlib::TypeTraits
         static_assert(std::is_same_v<std::remove_reference_t<int&&>, int>, "Unexpected result from remove_reference with rvalue reference type");
 
         ///////////////////////////////////////////////////////////////////////
+        // std::add_lvalue_reference
+        ///////////////////////////////////////////////////////////////////////
+
+        static_assert(std::is_same_v<std::add_lvalue_reference_t<int>, int&>, "Unexpected result from add_lvalue_reference with non-reference type");
+        static_assert(std::is_same_v<std::add_lvalue_reference_t<int&>, int&>, "Unexpected result from add_lvalue_reference with reference type");
+        static_assert(std::is_same_v<std::add_lvalue_reference_t<int&&>, int&>, "Unexpected result from add_lvalue_reference with r-value reference type");
+        static_assert(std::is_same_v<std::add_lvalue_reference_t<void>, void>, "Unexpected result from add_lvalue_reference with void type");
+
+        ///////////////////////////////////////////////////////////////////////
+        // std::add_rvalue_reference
+        ///////////////////////////////////////////////////////////////////////
+
+        static_assert(std::is_same_v<std::add_rvalue_reference_t<int>, int&&>, "Unexpected result from add_rvalue_reference with non-reference type");
+        static_assert(std::is_same_v<std::add_rvalue_reference_t<int&>, int&>, "Unexpected result from add_rvalue_reference with reference type");
+        static_assert(std::is_same_v<std::add_rvalue_reference_t<int&&>, int&&>, "Unexpected result from add_rvalue_reference with r-value reference type");
+        static_assert(std::is_same_v<std::add_rvalue_reference_t<void>, void>, "Unexpected result from add_rvalue_reference with void type");
+
+        ///////////////////////////////////////////////////////////////////////
         // std::remove_extent
         ///////////////////////////////////////////////////////////////////////
 

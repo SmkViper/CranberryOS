@@ -54,6 +54,12 @@ namespace std
         return static_cast<__T&&>(__aValue);
     }
 
+    /**
+     * Swaps the two given values
+     * 
+     * @param __aLeft The left value to swap
+     * @param __aRight The right value to swap
+     */
     template<class __T>
     constexpr void swap(__T& __aLeft, __T& __aRight) noexcept
     {
@@ -65,6 +71,17 @@ namespace std
     }
 
     // #TODO: Need swap for arrays
+
+    /**
+     * "Creates" a value of the given type in non-evaluated contexts
+     * 
+     * @return The "created" value
+     */
+    template<class __T>
+    add_rvalue_reference_t<__T> declval() noexcept
+    {
+        static_assert(false, "Cannot call declval() in an evaluated context");
+    }
 }
 
 #endif // __KERNEL_STDLIB_UTILITY__
