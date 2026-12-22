@@ -156,6 +156,28 @@ namespace UnitTests::KernelStdlib::TypeTraits
         static_assert(!std::is_empty_v<EmptyUnion>, "Unexpected result from is_empty with empty union");
 
         ///////////////////////////////////////////////////////////////////////
+        // std::is_bounded_array
+        ///////////////////////////////////////////////////////////////////////
+
+        // NOLINTBEGIN(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+        static_assert(!std::is_bounded_array_v<int>, "Unexpected result from is_bounded_array with non-array");
+        static_assert(!std::is_bounded_array_v<int*>, "Unexpected result from is_bounded_array with pointer");
+        static_assert(!std::is_bounded_array_v<int[]>, "Unexpected result from is_bounded_array with unbounded array");
+        static_assert(std::is_bounded_array_v<int[10]>, "Unexpected result from is_bounded_array with bounded array");
+        // NOLINTEND(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+
+        ///////////////////////////////////////////////////////////////////////
+        // std::is_unbounded_array
+        ///////////////////////////////////////////////////////////////////////
+
+        // NOLINTBEGIN(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+        static_assert(!std::is_unbounded_array_v<int>, "Unexpected result from is_unbounded_array with non-array");
+        static_assert(!std::is_unbounded_array_v<int*>, "Unexpected result from is_unbounded_array with pointer");
+        static_assert(std::is_unbounded_array_v<int[]>, "Unexpected result from is_unbounded_array with unbounded array");
+        static_assert(!std::is_unbounded_array_v<int[10]>, "Unexpected result from is_unbounded_array with bounded array");
+        // NOLINTEND(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+
+        ///////////////////////////////////////////////////////////////////////
         // std::type_identity
         ///////////////////////////////////////////////////////////////////////
 
@@ -221,6 +243,22 @@ namespace UnitTests::KernelStdlib::TypeTraits
         static_assert(std::is_same_v<std::remove_extent_t<int*>, int*>, "Unexpected result from remove_extent with non-array type");
         static_assert(std::is_same_v<std::remove_extent_t<int[]>, int>, "Unexpected result from remove_extent with array type");
         static_assert(std::is_same_v<std::remove_extent_t<int[10]>, int>, "Unexpected result from remove_extent with sized array type");
+        // NOLINTEND(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+
+        ///////////////////////////////////////////////////////////////////////
+        // std::extent
+        ///////////////////////////////////////////////////////////////////////
+
+        // NOLINTBEGIN(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
+        static_assert(std::extent_v<int> == 0, "Unexpected result from extent with non-array");
+        static_assert(std::extent_v<int*> == 0, "Unexpected result from extent with pointer");
+        static_assert(std::extent_v<int[]> == 0, "Unexpected result from extent with unbounded array");
+        static_assert(std::extent_v<int[10]> == 10, "Unexpected result from extent with bounded array");
+        static_assert(std::extent_v<int[][10]> == 0, "Unexpected result from extent with bounded array");
+        static_assert(std::extent_v<int[][10], 1> == 10, "Unexpected result from extent with bounded array");
+        static_assert(std::extent_v<int[11][10][9], 0> == 11, "Unexpected result from extent with bounded array");
+        static_assert(std::extent_v<int[11][10][9], 1> == 10, "Unexpected result from extent with bounded array");
+        static_assert(std::extent_v<int[11][10][9], 2> == 9, "Unexpected result from extent with bounded array");
         // NOLINTEND(cppcoreguidelines-avoid-c-arrays,hicpp-avoid-c-arrays,modernize-avoid-c-arrays)
 
         ///////////////////////////////////////////////////////////////////////

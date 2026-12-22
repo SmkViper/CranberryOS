@@ -147,6 +147,46 @@ namespace std
         }
     };
 
+    /**
+     * Constructs an object at the given location with the given arguments
+     * 
+     * @param __apMemory Where to construct the object
+     * @param __aArgs The arguments to forward to the constructor
+     * @return The constructed object
+     */
+    template<class __T, class... __TArgs> requires requires {
+        ::new (std::declval<void*>()) __T(std::declval<__TArgs>()...);
+    }
+    constexpr __T* construct_at(__T* __apMemory, __TArgs&&... __aArgs)
+    {
+        return ::new (static_cast<void*>(__apMemory)) __T(std::forward<__TArgs>(__aArgs)...); // NOLINT(cppcoreguidelines-owning-memory)
+    }
+
+    /**
+     * Destroys an object (or array of objects) at the given location
+     * 
+     * @param __apObject The object or array to destroy
+     */
+    template<class __T>
+    constexpr void destroy_at(__T* __apObject)
+    {
+        if constexpr (is_array_v<__T>)
+        {
+            static_assert(is_bounded_array_v<__T>, "Can only array destroy bounded arrays");
+            // need to destroy in reverse order, same as if the compiler generated it
+            auto* const __pfirst = *__apObject;
+            for (auto* __pcur = __pfirst + extent_v<__T>; __pcur != __pfirst;)
+            {
+                --__pcur; // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+                destroy_at(__pcur);
+            }
+        }
+        else
+        {
+            __apObject->~__T();
+        }
+    }
+
     template<class __T>
     struct allocator // NOLINT(cppcoreguidelines-special-member-functions,hicpp-special-member-functions)
     {

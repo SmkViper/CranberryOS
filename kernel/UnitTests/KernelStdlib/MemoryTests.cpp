@@ -316,6 +316,51 @@ namespace UnitTests::KernelStdlib::Memory
         );
 
         /**
+         * Testing construct_at/destroy_at behavior
+         */
+        void ConstructAtDestroyAt()
+        {
+            // NOLINTBEGIN(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)
+            int counter = 0;
+            struct TestStruct // NOLINT(cppcoreguidelines-special-member-functions,hicpp-special-member-functions)
+            {
+                TestStruct() = default;
+                TestStruct(int const aFirst, float const aSecond) // NOLINT(bugprone-easily-swappable-parameters)
+                    : I{ aFirst }
+                    , F{ aSecond }
+                {}
+
+                ~TestStruct()
+                {
+                    ++(*pCounter);
+                }
+
+                int I = 10;
+                float F = 1.5F;
+                int* pCounter = nullptr;
+            };
+
+            auto allocator = std::allocator<TestStruct>{};
+            auto* const pmemory = allocator.allocate(1);
+
+            std::construct_at(pmemory);
+            EmitTestResult((pmemory->I == 10) && (pmemory->F == 1.5F), "construct_at no params");
+            
+            pmemory->pCounter = &counter;
+            std::destroy_at(pmemory);
+            EmitTestResult(counter == 1, "destroy_at called destructor");
+
+            std::construct_at(pmemory, 50, 2.25F);
+            EmitTestResult((pmemory->I == 50) && (pmemory->F == 2.25F), "construct_at with params");
+            pmemory->pCounter = &counter;
+            std::destroy_at(pmemory);
+
+            allocator.deallocate(pmemory, 1);
+
+            // NOLINTEND(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)
+        }
+
+        /**
          * Testing allocator allocate/delete behavior
          */
         void AllocatorAllocateDelete()
@@ -466,6 +511,7 @@ namespace UnitTests::KernelStdlib::Memory
 
     void Run()
     {
+        ConstructAtDestroyAt();
         AllocatorAllocateDelete();
         AllocatorAllocateDeleteArray();
         TraitsAllocateDelete();
