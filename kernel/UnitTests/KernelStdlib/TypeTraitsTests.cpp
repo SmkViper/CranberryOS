@@ -133,6 +133,29 @@ namespace UnitTests::KernelStdlib::TypeTraits
         static_assert(!std::is_trivially_copyable_v<VirtualStruct>, "Unexpected result from is_trivially_copyable with struct with virtual");
 
         ///////////////////////////////////////////////////////////////////////
+        // std::is_empty
+        ///////////////////////////////////////////////////////////////////////
+
+        struct EmptyStruct {};
+        struct VirtualBaseStruct : virtual EmptyStruct {};
+        // NOLINTNEXTLINE(cppcoreguidelines-special-member-functions,hicpp-special-member-functions)
+        struct StructWithVirtual
+        {
+            virtual ~StructWithVirtual() = default;
+            virtual void Foo() {};
+        };
+        struct StructWithData { int i = 0; };
+        struct StructWithZeroBitField { int : 0; };
+        union EmptyUnion {}; // always non-empty, even though it has no members
+
+        static_assert(std::is_empty_v<EmptyStruct>, "Unexpected result from is_empty with empty struct");
+        static_assert(!std::is_empty_v<VirtualBaseStruct>, "Unexpected result from is_empty with struct with virtual base");
+        static_assert(!std::is_empty_v<StructWithVirtual>, "Unexpected result from is_empty with struct with virtual member");
+        static_assert(!std::is_empty_v<StructWithData>, "Unexpected result from is_empty with struct with data");
+        static_assert(std::is_empty_v<StructWithZeroBitField>, "Unexpected result from is_empty with struct containing only a zero sized bit-field");
+        static_assert(!std::is_empty_v<EmptyUnion>, "Unexpected result from is_empty with empty union");
+
+        ///////////////////////////////////////////////////////////////////////
         // std::type_identity
         ///////////////////////////////////////////////////////////////////////
 
