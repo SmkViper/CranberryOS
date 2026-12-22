@@ -4,8 +4,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-// Technically needed for placement new, but for some reason clang-tidy doesn't pick up on that
-#include <new> // NOLINT(misc-include-cleaner)
 #include <type_traits>
 
 #include "../Framework.h"
@@ -427,14 +425,25 @@ namespace UnitTests::KernelStdlib::Memory
         }
 
         /**
-         * Testing allocator_traits allocate/delete behavior
+         * Testing allocator_traits allocate->construct/destroy->delete behavior
          */
-        void TraitsAllocateDelete()
+        void TraitsAllocateConstructDestroyDelete()
         {
             // the entire point of this test is memory management, so silence the linter here
             // NOLINTBEGIN(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
 
-            auto allocator = std::allocator<uint32_t>{};
+            int destroyCount = 0;
+            struct TestStruct // NOLINT(cppcoreguidelines-special-member-functions,hicpp-special-member-functions)
+            {
+                TestStruct() = default;
+                explicit TestStruct(unsigned int aValue) : Value{ aValue } {}
+                ~TestStruct() { ++(*pCounter); }
+
+                int* pCounter = nullptr;
+                unsigned int Value = 0;
+            };
+
+            auto allocator = std::allocator<TestStruct>{};
             using traits = std::allocator_traits<decltype(allocator)>;
 
             auto* const pmemory = traits::allocate(allocator, 1);
@@ -442,8 +451,12 @@ namespace UnitTests::KernelStdlib::Memory
 
             // read/write to ensure we have access to the memory
             constexpr auto testValue = 0xFEFE'ABCDU;
-            new (pmemory) uint32_t{ testValue }; // #TODO: Use construct or construct_at instead of placement new
-            EmitTestResult(*pmemory == testValue, "allocator_traits memory read/write");
+            traits::construct(allocator, pmemory, testValue);
+            EmitTestResult(pmemory->Value == testValue, "allocator_traits::construct called constructor");
+
+            pmemory->pCounter = &destroyCount;
+            traits::destroy(allocator, pmemory);
+            EmitTestResult(destroyCount == 1, "allocator_traits::destroy called destructor");
 
             traits::deallocate(allocator, pmemory, 1);
 
@@ -471,7 +484,22 @@ namespace UnitTests::KernelStdlib::Memory
                 std::allocator<value_type>{}.deallocate(apPtr, aCount);
             }
 
+            template<class... TArgs>
+            void construct(value_type* const apInt, TArgs&&... arrArgs)
+            {
+                std::construct_at(apInt, std::forward<TArgs>(arrArgs)...);
+                ++ConstructCallCount;
+            }
+
+            void destroy(value_type* const apInt)
+            {
+                std::destroy_at(apInt);
+                ++DestroyCallCount;
+            }
+
             void const* pExpectedHint = nullptr; // if null, we don't expect a hint
+            unsigned int ConstructCallCount = 0;
+            unsigned int DestroyCallCount = 0;
         };
 
         /**
@@ -490,9 +518,12 @@ namespace UnitTests::KernelStdlib::Memory
 
             // read/write to ensure we have access to the memory
             constexpr auto testValue = 0xFEFE'ABCDU;
-            new (pmemory) uint32_t{ testValue }; // #TODO: Use construct or construct_at instead of placement new
+            traits::construct(allocator, pmemory, testValue);
             EmitTestResult(*pmemory == testValue, "allocator_traits (hinted allocator) memory read/write");
+            EmitTestResult(allocator.ConstructCallCount == 1, "allocator_traits::construct called overridden construct");
 
+            traits::destroy(allocator, pmemory);
+            EmitTestResult(allocator.DestroyCallCount == 1, "allocator_traits::destroy called overridden destroy");
             traits::deallocate(allocator, pmemory, 1);
 
             auto const expectedHint = static_cast<uintptr_t>(0x1U);
@@ -500,9 +531,10 @@ namespace UnitTests::KernelStdlib::Memory
             auto* const phintedMemory = traits::allocate(allocator, 1, allocator.pExpectedHint);
             EmitTestResult(phintedMemory != nullptr, "allocator_traits::allocate (hinted allocator with hint) returns non-null");
 
-            new (phintedMemory) uint32_t{ testValue }; // #TODO: Use construct or construct_at instead of placement new
+            traits::construct(allocator, phintedMemory, testValue);
             EmitTestResult(*phintedMemory == testValue, "allocator_traits (hinted allocator with hint) memory read/write");
 
+            traits::destroy(allocator, pmemory);
             traits::deallocate(allocator, phintedMemory, 1);
 
             // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
@@ -514,7 +546,7 @@ namespace UnitTests::KernelStdlib::Memory
         ConstructAtDestroyAt();
         AllocatorAllocateDelete();
         AllocatorAllocateDeleteArray();
-        TraitsAllocateDelete();
+        TraitsAllocateConstructDestroyDelete();
         TraitsAllocateHintDelete();
     }
 }

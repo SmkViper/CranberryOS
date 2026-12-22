@@ -9,6 +9,7 @@
 #define __KERNEL_STDLIB_MEMORY__
 
 #include <cstdint>
+#include <new>
 #include <type_traits>
 #include <utility>
 
@@ -151,15 +152,15 @@ namespace std
      * Constructs an object at the given location with the given arguments
      * 
      * @param __apMemory Where to construct the object
-     * @param __aArgs The arguments to forward to the constructor
+     * @param __arrArgs The arguments to forward to the constructor
      * @return The constructed object
      */
     template<class __T, class... __TArgs> requires requires {
         ::new (std::declval<void*>()) __T(std::declval<__TArgs>()...);
     }
-    constexpr __T* construct_at(__T* __apMemory, __TArgs&&... __aArgs)
+    constexpr __T* construct_at(__T* __apMemory, __TArgs&&... __arrArgs)
     {
-        return ::new (static_cast<void*>(__apMemory)) __T(std::forward<__TArgs>(__aArgs)...); // NOLINT(cppcoreguidelines-owning-memory)
+        return ::new (static_cast<void*>(__apMemory)) __T(std::forward<__TArgs>(__arrArgs)...); // NOLINT(cppcoreguidelines-owning-memory)
     }
 
     /**
@@ -488,6 +489,18 @@ namespace std
         {
             declval<__TAlloc>().allocate(declval<__TSizeType>(), declval<__TConstVoidPointer>());
         };
+
+        template<class __TAlloc, class... __TArgs>
+        constexpr bool __has_construct = requires
+        {
+            declval<__TAlloc>().construct(declval<__TArgs>()...);
+        };
+
+        template<class __TAlloc, class __TPointer>
+        constexpr bool __has_destroy = requires
+        {
+            declval<__TAlloc>().destroy(declval<__TPointer>());
+        };
     }
 
     template<class __TAlloc>
@@ -563,11 +576,18 @@ namespace std
          * @param __apPtr The object to construct
          * @param __arrArgs The arguments to pass to the constructor
          */
-        //template<class __T, class... __TArgs>
-        //static constexpr void construct(__TAlloc& __arAlloc, __T* __apPtr, __TArgs&&... __arrArgs)
-        //{
-        //    // TODO
-        //}
+        template<class __T, class... __TArgs>
+        static constexpr void construct(__TAlloc& __arAlloc, __T* const __apPtr, __TArgs&&... __arrArgs)
+        {
+            if constexpr (__allocator_traits_detail::__has_construct<__TAlloc, __T*, __TArgs...>)
+            {
+                __arAlloc.construct(__apPtr, std::forward<__TArgs>(__arrArgs)...);
+            }
+            else
+            {
+                std::construct_at(__apPtr, std::forward<__TArgs>(__arrArgs)...);
+            }
+        }
 
         /**
          * Destructs the object with the given allocator
@@ -575,11 +595,18 @@ namespace std
          * @param __arAlloc The allocator the item came from
          * @param __apPtr The object to destroy
          */
-        //template<class __T>
-        //static constexpr void destroy(__TAlloc& __arAlloc, __T* __apPtr)
-        //{
-        //    // TODO
-        //}
+        template<class __T>
+        static constexpr void destroy(__TAlloc& __arAlloc, __T* const __apPtr)
+        {
+            if constexpr (__allocator_traits_detail::__has_destroy<__TAlloc, __T*>)
+            {
+                __arAlloc.destroy(__apPtr);
+            }
+            else
+            {
+                std::destroy_at(__apPtr);
+            }
+        }
 
         /**
          * Obtains the maximum theoretical allocation size from the allocator
