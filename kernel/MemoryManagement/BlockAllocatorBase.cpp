@@ -3,8 +3,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
-// Technically needed for placement new, but for some reason clang-tidy doesn't pick up on that
-#include <new> // NOLINT(misc-include-cleaner)
+#include <memory>
 #include <utility>
 #include "../Debug.h"
 
@@ -90,11 +89,14 @@ namespace MemoryManagement
         {
             auto* const pnewBlockMemory = std::bit_cast<uint8_t*>(GetMemory()) + aDesiredSize;
             // caller is responsible for freeing, not us, and they're getting a raw pointer, not our block
-            auto* const pnewBlock = new (pnewBlockMemory) BlockHeader{ // NOLINT(cppcoreguidelines-owning-memory)
-                .Size = Size - aDesiredSize - sizeof(BlockHeader),
-                .pNextBlock = pNextBlock,
-                .Magic = FreeMagicCS
-            };
+            auto* const pnewBlock = std::construct_at(
+                std::bit_cast<BlockHeader*>(pnewBlockMemory),
+                BlockHeader{
+                    .Size = Size - aDesiredSize - sizeof(BlockHeader),
+                    .pNextBlock = pNextBlock,
+                    .Magic = FreeMagicCS
+                }
+            );
 
             pNextBlock = pnewBlock;
             Size = aDesiredSize;
@@ -226,11 +228,14 @@ namespace MemoryManagement
         
         // we're placement newing into a page that is owned by our caller, so we don't need to do any explicit
         // ownership here
-        return new (apMemoryStart) BlockHeader{ // NOLINT(cppcoreguidelines-owning-memory)
-            .Size = aMemoryCapacity - sizeof(BlockHeader), 
-            .pNextBlock = nullptr,
-            .Magic = FreeMagicCS
-        };
+        return std::construct_at(
+            std::bit_cast<BlockHeader*>(apMemoryStart),
+            BlockHeader{
+                .Size = aMemoryCapacity - sizeof(BlockHeader), 
+                .pNextBlock = nullptr,
+                .Magic = FreeMagicCS
+            }
+        );
     }
 
     void BlockAllocatorBase::Swap(BlockAllocatorBase& arOther)
@@ -297,11 +302,14 @@ namespace MemoryManagement
         if (newMemory.pPtr != nullptr)
         {
             // caller is responsible for freeing, not us, and they're getting a raw pointer, not our block
-            pnewBlock = new (newMemory.pPtr) BlockHeader { // NOLINT(cppcoreguidelines-owning-memory)
-                .Size = newMemory.ActualSize - sizeof(BlockHeader),
-                .pNextBlock = nullptr,
-                .Magic = FreeMagicCS
-            };
+            pnewBlock = std::construct_at(
+                std::bit_cast<BlockHeader*>(newMemory.pPtr),
+                BlockHeader {
+                    .Size = newMemory.ActualSize - sizeof(BlockHeader),
+                    .pNextBlock = nullptr,
+                    .Magic = FreeMagicCS
+                }
+            );
             pLastBlock->pNextBlock = pnewBlock;
         }
         return pnewBlock;

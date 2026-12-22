@@ -5,8 +5,7 @@
 #include <bitset>
 #include <cstdint>
 #include <cstring>
-// Technically needed for placement new, but for some reason clang-tidy doesn't pick up on that
-#include <new> // NOLINT(misc-include-cleaner)
+#include <memory>
 #include "AArch64/MemoryDescriptor.h"
 #include "AArch64/MemoryPageTables.h"
 #include "AArch64/SystemRegisters.h"
@@ -64,11 +63,12 @@ namespace MemoryManager
 
             // we're not currently bothering with destruction and going to intentionally let this "leak" in case any
             // mutable statics allocate and need to free in their destructors
-            // NOLINTNEXTLINE(cppcoreguidelines-owning-memory)
-            pInitialAllocator = new (static_cast<uint8_t*>(BufferAllocatorStorage)) 
+            pInitialAllocator = std::construct_at(
+                std::bit_cast<MemoryManagement::SimpleBufferAllocator*>(static_cast<uint8_t*>(BufferAllocatorStorage)), 
                 MemoryManagement::SimpleBufferAllocator{
                     MemoryManagement::SimpleBufferAllocator::Create(InitialMemoryBuffer)
-                };
+                }
+            );
         }
 
         /**

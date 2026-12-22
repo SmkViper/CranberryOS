@@ -4,8 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
-// Technically needed for placement new, but for some reason clang-tidy doesn't pick up on that
-#include <new> // NOLINT(misc-include-cleaner)
+#include <memory>
 #include "AArch64/SchedulerDefines.h"
 #include "IRQ.h"
 #include "MemoryManager.h"
@@ -433,11 +432,11 @@ namespace Scheduler
         }
 
         // #TODO: We'll want proper ownership figured out
-        auto* const pnewTask = new (pmemory) TaskStruct{}; // NOLINT(cppcoreguidelines-owning-memory)
+        auto* const pnewTask = std::construct_at(std::bit_cast<TaskStruct*>(pmemory));
 
         auto* const puninitializedState = GetTargetStateMemoryForTask(pnewTask);
         // #TODO: We'll want proper ownership figured out
-        auto* const pnewState = new (puninitializedState) ProcessState{}; // NOLINT(cppcoreguidelines-owning-memory)
+        auto* const pnewState = std::construct_at(std::bit_cast<ProcessState*>(puninitializedState));
 
         if ((aCloneFlags & CreationFlags::KernelThreadC) == CreationFlags::KernelThreadC)
         {

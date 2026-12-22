@@ -3,8 +3,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
-// Technically needed for placement new, but for some reason clang-tidy doesn't pick up on that
-#include <new> // NOLINT(misc-include-cleaner)
+#include <memory>
 #include <utility>
 #include "../Debug.h"
 #include "../MemoryManager.h"
@@ -115,9 +114,12 @@ namespace MemoryManagement
         auto* const pnextPage = (apPrevPage != nullptr) ? apPrevPage->pNextPage : nullptr;
         // we're placement newing into a page that is owned by our caller, so we don't need to do any explicit
         // ownership here
-        auto* const pnewPage = new (apPage) PageInfo{ // NOLINT(cppcoreguidelines-owning-memory)
-            .pNextPage = pnextPage
-        };
+        auto* const pnewPage = std::construct_at(
+            std::bit_cast<PageInfo*>(apPage),
+            PageInfo{
+                .pNextPage = pnextPage
+            }
+        );
         if (apPrevPage != nullptr)
         {
             apPrevPage->pNextPage = pnewPage;
