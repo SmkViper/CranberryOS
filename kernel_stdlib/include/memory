@@ -332,6 +332,63 @@ namespace std
                 make_signed<__TDiffType>
             >::type;
         };
+
+        template<class __T>
+        struct __get_propagate_on_container_copy_assignment { using type = typename __T::propagate_on_container_copy_assignment; };
+
+        template<class __T>
+        constexpr bool __has_propagate_on_container_copy_assignment = requires{ typename __T::propagate_on_container_copy_assignment; };
+
+        template<class __TAlloc>
+        struct __propagate_on_container_copy_assignment
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_propagate_on_container_copy_assignment<__TAlloc>,
+                __get_propagate_on_container_copy_assignment<__TAlloc>,
+                false_type
+            >::type;
+        };
+
+        template<class __T>
+        struct __get_propagate_on_container_move_assignment { using type = typename __T::propagate_on_container_move_assignment; };
+
+        template<class __T>
+        constexpr bool __has_propagate_on_container_move_assignment = requires{ typename __T::propagate_on_container_move_assignment; };
+
+        template<class __TAlloc>
+        struct __propagate_on_container_move_assignment
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_propagate_on_container_move_assignment<__TAlloc>,
+                __get_propagate_on_container_move_assignment<__TAlloc>,
+                false_type
+            >::type;
+        };
+
+        template<class __T>
+        struct __get_propagate_on_container_swap { using type = typename __T::propagate_on_container_swap; };
+
+        template<class __T>
+        constexpr bool __has_propagate_on_container_swap = requires{ typename __T::propagate_on_container_swap; };
+
+        template<class __TAlloc>
+        struct __propagate_on_container_swap
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_propagate_on_container_swap<__TAlloc>,
+                __get_propagate_on_container_swap<__TAlloc>,
+                false_type
+            >::type;
+        };
     }
 
     template<class __TAlloc>
@@ -345,9 +402,9 @@ namespace std
         using const_void_pointer = __allocator_traits_detail::__const_void_pointer<__TAlloc, pointer>::type;
         using difference_type = __allocator_traits_detail::__difference_type<__TAlloc, pointer>::type;
         using size_type = __allocator_traits_detail::__size_type<__TAlloc, difference_type>::type;
-        //using propagate_on_container_copy_assignment = /*#TODO*/;
-        //using propagate_on_container_move_assignment = /*#TODO*/;
-        //using propagate_on_container_swap = /*#TODO*/;
+        using propagate_on_container_copy_assignment = __allocator_traits_detail::__propagate_on_container_copy_assignment<__TAlloc>::type;
+        using propagate_on_container_move_assignment = __allocator_traits_detail::__propagate_on_container_move_assignment<__TAlloc>::type;
+        using propagate_on_container_swap = __allocator_traits_detail::__propagate_on_container_swap<__TAlloc>::type;
         //using is_always_equal = /*#TODO*/;
 
         //template<typename __T>

@@ -125,6 +125,11 @@ namespace UnitTests::KernelStdlib::Memory
             using const_void_pointer = SpecialPtr<double>; // ensure we're not using pointer_traits
             using difference_type = int16_t;
             using size_type = uint8_t;
+
+            using propagate_on_container_copy_assignment = std::true_type;
+            // skipping move_assignment one since std::allocator defines it, so this is the fallback
+            using propagate_on_container_swap = std::true_type;
+            // skipping is_always_equal since std::allocator defines it, so this is the fallback
         };
 
         // std::allocator is basically a minimal allocator, so we can use it to ensure that allocator_traits is
@@ -220,6 +225,46 @@ namespace UnitTests::KernelStdlib::Memory
                 std::allocator_traits<FullAllocator<int>>::size_type,
                 uint8_t
             >, "Unexpected size_type"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::propagate_on_container_copy_assignment,
+                std::false_type
+            >, "Unexpected propagate_on_container_copy_assignment fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<FullAllocator<int>>::propagate_on_container_copy_assignment,
+                std::true_type
+            >, "Unexpected propagate_on_container_copy_assignment"
+        );
+
+        // in this case, std::allocator defines it, so we let FullAllocator be the fallback
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<FullAllocator<int>>::propagate_on_container_move_assignment,
+                std::false_type
+            >, "Unexpected propagate_on_container_move_assignment fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::propagate_on_container_move_assignment,
+                std::true_type
+            >, "Unexpected propagate_on_container_move_assignment"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::propagate_on_container_swap,
+                std::false_type
+            >, "Unexpected propagate_on_container_swap fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<FullAllocator<int>>::propagate_on_container_swap,
+                std::true_type
+            >, "Unexpected propagate_on_container_swap"
         );
 
         // #TODO remaining static checks
