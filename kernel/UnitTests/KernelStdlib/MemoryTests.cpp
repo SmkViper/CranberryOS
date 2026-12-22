@@ -131,6 +131,12 @@ namespace UnitTests::KernelStdlib::Memory
             using propagate_on_container_swap = std::true_type;
             // skipping is_always_equal since std::allocator defines it, so this is the fallback
             using is_always_equal = std::false_type;
+
+            template<class U>
+            struct rebind
+            {
+                using other = FullAllocator<int const>;
+            };
         };
 
         // std::allocator is basically a minimal allocator, so we can use it to ensure that allocator_traits is
@@ -279,6 +285,19 @@ namespace UnitTests::KernelStdlib::Memory
                 std::allocator_traits<FullAllocator<int>>::is_always_equal,
                 std::false_type
             >, "Unexpected is_always_equal"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::rebind_alloc<float>,
+                std::allocator<float>
+            >, "Unexpected rebind_alloc fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<FullAllocator<int>>::rebind_alloc<float>,
+                FullAllocator<int const>
+            >, "Unexpected rebind_alloc"
         );
 
         // #TODO remaining static checks

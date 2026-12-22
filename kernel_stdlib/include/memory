@@ -408,6 +408,39 @@ namespace std
                 is_empty<__TAlloc>
             >::type;
         };
+
+        // fallback: no rebind, and not a template specialization
+        template<class __T, class __TU>
+        struct __rebind_specialization
+        {
+            static_assert(false, "Missing rebind<U>::other on allocator");
+        };
+
+        // fallback: is a template specialization, assume the first template parameter is the element type
+        template<template <class, class...> class __TSpecialization, class __T, class __TU, class... __TArgs>
+        struct __rebind_specialization<__TSpecialization<__T, __TArgs...>, __TU>
+        {
+            using type = __TSpecialization<__TU, __TArgs...>;
+        };
+
+        template<class __T, class __TU>
+        struct __get_rebind { using type = typename __T::template rebind<__TU>::other; };
+
+        template<class __T, class __TU>
+        constexpr bool __has_rebind = requires{ typename __T::template rebind<__TU>::other; };
+
+        template<class __TPtr, class __TUPtr>
+        struct __rebind
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_rebind<__TPtr, __TUPtr>,
+                __get_rebind<__TPtr, __TUPtr>,
+                __rebind_specialization<__TPtr, __TUPtr>
+            >::type;
+        };
     }
 
     template<class __TAlloc>
@@ -426,8 +459,8 @@ namespace std
         using propagate_on_container_swap = __allocator_traits_detail::__propagate_on_container_swap<__TAlloc>::type;
         using is_always_equal = __allocator_traits_detail::__is_always_equal<__TAlloc>::type;
 
-        //template<typename __T>
-        //using rebind_alloc = /*#TODO*/;
+        template<typename __TUAlloc>
+        using rebind_alloc = __allocator_traits_detail::__rebind<__TAlloc, __TUAlloc>::type;
 
         //template<typename __T>
         //using rebind_traits = allocator_traits<rebind_alloc<_T>>;
