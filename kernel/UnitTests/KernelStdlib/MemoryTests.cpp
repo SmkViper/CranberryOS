@@ -373,9 +373,10 @@ namespace UnitTests::KernelStdlib::Memory
 
             // read/write to ensure we have access to the memory
             constexpr auto testValue = 0xFEFE'ABCDU;
-            new (pmemory) uint32_t{ testValue }; // #TODO: Use construct or construct_at instead of placement new
+            std::construct_at(pmemory, testValue);
             EmitTestResult(*pmemory == testValue, "allocator memory read/write");
 
+            std::destroy_at(pmemory);
             allocator.deallocate(pmemory, 1);
 
             // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
@@ -399,17 +400,17 @@ namespace UnitTests::KernelStdlib::Memory
             // didn't allocate enough memory
             constexpr auto guardValueC = 0xFEFE'FEFEU;
             auto* const pguardBytes = allocator.allocate(1);
-            // #TODO: Use construct or construct_at instead of placement new
-            auto volatile* const pvolatileGuard = new (pguardBytes) uint32_t{ guardValueC };
+            auto volatile* const pvolatileGuard = std::construct_at(pguardBytes, guardValueC);
 
             // read/write to ensure we have access to the memory
             auto mismatchedReads = 0U;
             for (auto curIndex = 0U; curIndex < arraySizeC; ++curIndex)
             {
-                // go through a volatile to try to ensure the compiler doesn't optimize out the test
-                // #TODO: Use construct or construct_at instead of placement new
-                auto volatile* const pvolatileRead = new (pmemory) uint32_t{ curIndex };
-                if (*pvolatileRead != curIndex)
+                std::construct_at(&pmemory[curIndex], curIndex); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+            }
+            for (auto curIndex = 0U; curIndex < arraySizeC; ++curIndex)
+            {
+                if (pmemory[curIndex] != curIndex) // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
                 {
                     ++mismatchedReads;
                 }
@@ -418,7 +419,13 @@ namespace UnitTests::KernelStdlib::Memory
 
             EmitTestResult(*pvolatileGuard == guardValueC, "allocator array allocated enough - guard clean");
 
+            std::destroy_at(pguardBytes);
             allocator.deallocate(pguardBytes, 1);
+            
+            for (auto curIndex = 0U; curIndex < arraySizeC; ++curIndex)
+            {
+                std::destroy_at(&pmemory[curIndex]); // NOLINT(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+            }
             allocator.deallocate(pmemory, arraySizeC);
 
             // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
