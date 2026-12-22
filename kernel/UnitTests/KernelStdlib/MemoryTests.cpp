@@ -130,6 +130,7 @@ namespace UnitTests::KernelStdlib::Memory
             // skipping move_assignment one since std::allocator defines it, so this is the fallback
             using propagate_on_container_swap = std::true_type;
             // skipping is_always_equal since std::allocator defines it, so this is the fallback
+            using is_always_equal = std::false_type;
         };
 
         // std::allocator is basically a minimal allocator, so we can use it to ensure that allocator_traits is
@@ -265,6 +266,19 @@ namespace UnitTests::KernelStdlib::Memory
                 std::allocator_traits<FullAllocator<int>>::propagate_on_container_swap,
                 std::true_type
             >, "Unexpected propagate_on_container_swap"
+        );
+
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<std::allocator<int>>::is_always_equal,
+                std::true_type
+            >, "Unexpected is_always_equal fallback"
+        );
+        static_assert(
+            std::is_same_v<
+                std::allocator_traits<FullAllocator<int>>::is_always_equal,
+                std::false_type
+            >, "Unexpected is_always_equal"
         );
 
         // #TODO remaining static checks

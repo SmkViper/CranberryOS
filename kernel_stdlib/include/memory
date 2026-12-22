@@ -389,6 +389,25 @@ namespace std
                 false_type
             >::type;
         };
+
+        template<class __T>
+        struct __get_is_always_equal { using type = typename __T::is_always_equal; };
+
+        template<class __T>
+        constexpr bool __has_is_always_equal = requires{ typename __T::is_always_equal; };
+
+        template<class __TAlloc>
+        struct __is_always_equal
+        {
+            // clang-tidy doesn't understand the ::type at the end is acessing what the _t returns, and so can't use a
+            // C++14-style type template
+            // NOLINTNEXTLINE(modernize-type-traits)
+            using type = conditional_t<
+                __has_is_always_equal<__TAlloc>,
+                __get_is_always_equal<__TAlloc>,
+                is_empty<__TAlloc>
+            >::type;
+        };
     }
 
     template<class __TAlloc>
@@ -405,7 +424,7 @@ namespace std
         using propagate_on_container_copy_assignment = __allocator_traits_detail::__propagate_on_container_copy_assignment<__TAlloc>::type;
         using propagate_on_container_move_assignment = __allocator_traits_detail::__propagate_on_container_move_assignment<__TAlloc>::type;
         using propagate_on_container_swap = __allocator_traits_detail::__propagate_on_container_swap<__TAlloc>::type;
-        //using is_always_equal = /*#TODO*/;
+        using is_always_equal = __allocator_traits_detail::__is_always_equal<__TAlloc>::type;
 
         //template<typename __T>
         //using rebind_alloc = /*#TODO*/;
