@@ -1,0 +1,562 @@
+// This is a "system" file, so we get to use reserved identifiers
+// NOLINTBEGIN(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)
+// And we can modify the std namespace, because we're defining it
+// NOLINTBEGIN(cert-dcl58-cpp)
+// We have no file extension, likely causing clang-tidy to trip up here - we definitely don't want internal linkage
+// NOLINTBEGIN(misc-use-internal-linkage)
+
+#ifndef __KERNEL_STDLIB_LIMITS__
+#define __KERNEL_STDLIB_LIMITS__
+
+#include "cfloat"
+#include "climits"
+#include "cstdint"
+#include "cwchar"
+
+namespace std
+{
+    template<class __T>
+    class numeric_limits
+    {
+    public:
+        static constexpr bool is_specialized = false;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr __T min() noexcept
+        {
+            return __T();
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr __T max() noexcept
+        {
+            return __T();
+        }
+    };
+
+    template<>
+    class numeric_limits<bool>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr bool min() noexcept
+        {
+            return false;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr bool max() noexcept
+        {
+            return true;
+        }
+    };
+
+    template<>
+    class numeric_limits<char>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr char min() noexcept
+        {
+            return CHAR_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr char max() noexcept
+        {
+            return CHAR_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<signed char>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr signed char min() noexcept
+        {
+            return SCHAR_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr signed char max() noexcept
+        {
+            return SCHAR_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<unsigned char>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr unsigned char min() noexcept
+        {
+            return 0;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr unsigned char max() noexcept
+        {
+            return UCHAR_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<wchar_t>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr wchar_t min() noexcept
+        {
+            return WCHAR_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr wchar_t max() noexcept
+        {
+            return WCHAR_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<char8_t>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+    
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr char8_t min() noexcept
+        {
+            return 0;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr char8_t max() noexcept
+        {
+            return UCHAR_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<char16_t>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr char16_t min() noexcept
+        {
+            return 0;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr char16_t max() noexcept
+        {
+            return UINT_LEAST16_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<char32_t>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr char32_t min() noexcept
+        {
+            return 0;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr char32_t max() noexcept
+        {
+            return UINT_LEAST32_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<short>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr short min() noexcept
+        {
+            return SHRT_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr short max() noexcept
+        {
+            return SHRT_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<unsigned short>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr unsigned short min() noexcept
+        {
+            return 0;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr unsigned short max() noexcept
+        {
+            return USHRT_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<int>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr int min() noexcept
+        {
+            return INT_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr int max() noexcept
+        {
+            return INT_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<unsigned int>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr unsigned int min() noexcept
+        {
+            return 0;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr unsigned int max() noexcept
+        {
+            return UINT_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<long>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr long min() noexcept
+        {
+            return LONG_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr long max() noexcept
+        {
+            return LONG_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<unsigned long>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr unsigned long min() noexcept
+        {
+            return 0;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr unsigned long max() noexcept
+        {
+            return ULONG_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<long long>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr long long min() noexcept
+        {
+            return LLONG_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr long long max() noexcept
+        {
+            return LLONG_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<unsigned long long>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr unsigned long long min() noexcept
+        {
+            return 0;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr unsigned long long max() noexcept
+        {
+            return ULLONG_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<float>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr float min() noexcept
+        {
+            return FLT_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr float max() noexcept
+        {
+            return FLT_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<double>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr double min() noexcept
+        {
+            return DBL_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr double max() noexcept
+        {
+            return DBL_MAX;
+        }
+    };
+
+    template<>
+    class numeric_limits<long double>
+    {
+    public:
+        static constexpr bool is_specialized = true;
+
+        /**
+         * The minimum finite value representable by the type
+         * 
+         * @return The minimum finite value
+         */
+        static constexpr long double min() noexcept
+        {
+            return LDBL_MIN;
+        }
+
+        /**
+         * The maximum finite value representable by the type
+         * 
+         * @return The maximum finite value
+         */
+        static constexpr long double max() noexcept
+        {
+            return LDBL_MAX;
+        }
+    };
+}
+#endif // __KERNEL_STDLIB_LIMITS__
+
+// NOLINTEND(misc-use-internal-linkage)
+// NOLINTEND(cert-dcl58-cpp)
+// NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)

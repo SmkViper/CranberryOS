@@ -3,6 +3,7 @@
 #include <bit>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <type_traits>
 
@@ -135,6 +136,12 @@ namespace UnitTests::KernelStdlib::Memory
             {
                 using other = FullAllocator<int const>;
             };
+
+            static constexpr std::size_t ExpectedMaxSizeC = 16U;
+            static constexpr std::size_t max_size() noexcept
+            {
+                return ExpectedMaxSizeC;
+            }
         };
 
         // std::allocator is basically a minimal allocator, so we can use it to ensure that allocator_traits is
@@ -311,6 +318,15 @@ namespace UnitTests::KernelStdlib::Memory
                 std::allocator_traits<FullAllocator<int>>::rebind_traits<float>,
                 std::allocator_traits<FullAllocator<int const>>
             >, "Unexpected rebind_traits"
+        );
+
+        static_assert(
+            std::allocator_traits<std::allocator<int>>::max_size(std::allocator<int>{}) == std::numeric_limits<std::size_t>::max() / sizeof(int),
+            "Unexpected max_size fallback"
+        );
+        static_assert(
+            std::allocator_traits<FullAllocator<int>>::max_size(FullAllocator<int>{}) == FullAllocator<int>::ExpectedMaxSizeC,
+            "Unexpected max_size"
         );
 
         /**

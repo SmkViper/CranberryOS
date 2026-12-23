@@ -5,6 +5,8 @@ namespace UnitTests::KernelStdlib::CStdInt
     namespace
     {
         // NOLINTBEGIN(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)
+        // macro expansions can result in a "redundant" comparison
+        // NOLINTBEGIN(misc-redundant-expression)
         static_assert(sizeof(std::int8_t) == 1, "Unexpected int8_t size");
         static_assert(sizeof(std::int16_t) == 2, "Unexpected int16_t size");
         static_assert(sizeof(std::int32_t) == 4, "Unexpected int32_t size");
@@ -39,6 +41,22 @@ namespace UnitTests::KernelStdlib::CStdInt
         static_assert(UINT64_MAX == 18446744073709551615ULL, "Unexpected uint64 maximum");
 
         static_assert(UINTPTR_MAX == 18446744073709551615ULL, "Unexpected uintptr maximum");
+
+        static_assert(INT_LEAST8_MIN == INT8_MIN, "Unexpected int_least8 minimum");
+        static_assert(INT_LEAST16_MIN == INT16_MIN, "Unexpected int_least16 minimum");
+        static_assert(INT_LEAST32_MIN == INT32_MIN, "Unexpected int_least32 minimum");
+        static_assert(INT_LEAST64_MIN == INT64_MIN, "Unexpected int_least64 minimum");
+
+        static_assert(INT_LEAST8_MAX == INT8_MAX, "Unexpected int_least8 maximum");
+        static_assert(INT_LEAST16_MAX == INT16_MAX, "Unexpected int_least16 maximum");
+        static_assert(INT_LEAST32_MAX == INT32_MAX, "Unexpected int_least32 maximum");
+        static_assert(INT_LEAST64_MAX == INT64_MAX, "Unexpected int_least64 maximum");
+
+        static_assert(UINT_LEAST8_MAX == UINT8_MAX, "Unexpected int_least8 maximum");
+        static_assert(UINT_LEAST16_MAX == UINT16_MAX, "Unexpected int_least16 maximum");
+        static_assert(UINT_LEAST32_MAX == UINT32_MAX, "Unexpected int_least32 maximum");
+        static_assert(UINT_LEAST64_MAX == UINT64_MAX, "Unexpected int_least64 maximum");
+        // NOLINTEND(misc-redundant-expression)
         // NOLINTEND(cppcoreguidelines-avoid-magic-numbers,readability-magic-numbers)
     }
 }

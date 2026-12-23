@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <new>
+#include <limits>
 #include <type_traits>
 #include <utility>
 
@@ -501,6 +502,12 @@ namespace std
         {
             declval<__TAlloc>().destroy(declval<__TPointer>());
         };
+
+        template<class __TAlloc>
+        constexpr bool __has_max_size = requires
+        {
+            declval<__TAlloc>().max_size();
+        };
     }
 
     template<class __TAlloc>
@@ -614,10 +621,17 @@ namespace std
          * @param __arAlloc The allocator to get the maximum size from
          * @return The maximum allocation size
          */
-        //static constexpr size_type max_size(__TAlloc const& __arAlloc) noexcept
-        //{
-        //    // TODO
-        //}
+        static constexpr size_type max_size(__TAlloc const& __arAlloc) noexcept
+        {
+            if constexpr (__allocator_traits_detail::__has_max_size<__TAlloc>)
+            {
+                return __arAlloc.max_size();
+            }
+            else
+            {
+                return numeric_limits<size_type>::max() / sizeof(value_type);
+            }
+        }
 
         /**
          * Copy construcs the allocator given, returning the copy

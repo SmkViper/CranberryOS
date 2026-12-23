@@ -1,0 +1,11 @@
+// This is a "system" file, so we get to use reserved identifiers
+// NOLINTBEGIN(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)
+
+#ifndef __KERNEL_STDLIB_CFLOAT__
+#define __KERNEL_STDLIB_CFLOAT__
+
+#include "float.h"
+
+#endif // __KERNEL_STDLIB_CFLOAT__
+
+// NOLINTEND(bugprone-reserved-identifier,cert-dcl37-c,cert-dcl51-cpp)

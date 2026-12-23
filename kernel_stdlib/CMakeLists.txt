@@ -4,12 +4,16 @@ set(HEADER_LIST
     "include/array"
     "include/bit"
     "include/bitset"
+    "include/cfloat"
     "include/climits"
     "include/cstddef"
     "include/cstdint"
     "include/cstdlib"
     "include/cstring"
+    "include/cwchar"
     "include/exception"
+    "include/float.h"
+    "include/limits"
     "include/limits.h"
     "include/memory"
     "include/new"
@@ -20,6 +24,7 @@ set(HEADER_LIST
     "include/type_traits"
     "include/typeinfo"
     "include/utility"
+    "include/wchar.h"
 )
 
 add_library(kernel_stdlib

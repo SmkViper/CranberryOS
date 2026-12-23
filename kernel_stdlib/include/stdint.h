@@ -48,10 +48,24 @@ typedef unsigned long long  uintptr_t;
 
 #define UINTPTR_MAX 0xFFFFFFFFFFFFFFFF
 
-// #TODO: Fast/least min/max defines
-// #TODO: intmax/uintmax min/max define
+// #TODO: Fast min/max defines
 
-// #TODO: minimum-width integer constants macros
+#define INT_LEAST8_MIN (-0x7F - 1)
+#define INT_LEAST16_MIN (-0x7FFF - 1)
+#define INT_LEAST32_MIN (-0x7FFFFFFF - 1)
+#define INT_LEAST64_MIN (-0x7FFFFFFFFFFFFFFF - 1)
+
+#define INT_LEAST8_MAX 0x7F
+#define INT_LEAST16_MAX 0x7FFF
+#define INT_LEAST32_MAX 0x7FFFFFFF
+#define INT_LEAST64_MAX 0x7FFFFFFFFFFFFFFF
+
+#define UINT_LEAST8_MAX 0xFF
+#define UINT_LEAST16_MAX 0xFFFF
+#define UINT_LEAST32_MAX 0xFFFFFFFF
+#define UINT_LEAST64_MAX 0xFFFFFFFFFFFFFFFF
+
+// #TODO: intmax/uintmax min/max define
 
 #endif // __KERNEL_STDLIB_STDINT_H__
 
