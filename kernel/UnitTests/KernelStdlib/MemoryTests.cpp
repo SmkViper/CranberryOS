@@ -562,6 +562,42 @@ namespace UnitTests::KernelStdlib::Memory
 
             // NOLINTEND(cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
         }
+
+        /**
+         * Testing allocator_traits select_on_container_copy_construction behavior
+         */
+        void TraitsSelectOnContainerCopyConstruction()
+        {
+            auto sourceStdAllocator = std::allocator<int>{};
+            using stdTraits = std::allocator_traits<decltype(sourceStdAllocator)>;
+
+            auto copyStdAllocator = stdTraits::select_on_container_copy_construction(sourceStdAllocator);
+            // granted, this will never fail because all of these compare equal, but they have no state to copy anyway,
+            // so this is more a "does it compile" for allocators without the customization point
+            EmitTestResult(copyStdAllocator == sourceStdAllocator, "allocator_traits standard allocator copy");
+
+            struct TestAllocator
+            {
+                explicit TestAllocator(int const aData) : Data{ aData } {}
+
+                using value_type = int;
+
+                [[nodiscard]] TestAllocator select_on_container_copy_construction() const
+                {
+                    auto copy = *this;
+                    ++copy.Data; // make sure this function was called rather than a simple copy
+                    return copy;
+                }
+
+                int Data = 0;
+            };
+
+            auto sourceCustomAllocator = TestAllocator{ 1 };
+            using customTraits = std::allocator_traits<decltype(sourceCustomAllocator)>;
+            
+            auto copyCustomAllocator = customTraits::select_on_container_copy_construction(sourceCustomAllocator);
+            EmitTestResult(copyCustomAllocator.Data == (sourceCustomAllocator.Data + 1), "allocator_traits custom allocator copy");
+        }
     }
 
     void Run()
@@ -571,5 +607,6 @@ namespace UnitTests::KernelStdlib::Memory
         AllocatorAllocateDeleteArray();
         TraitsAllocateConstructDestroyDelete();
         TraitsAllocateHintDelete();
+        TraitsSelectOnContainerCopyConstruction();
     }
 }

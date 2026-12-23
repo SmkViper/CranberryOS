@@ -508,6 +508,12 @@ namespace std
         {
             declval<__TAlloc>().max_size();
         };
+
+        template<class __TAlloc>
+        constexpr bool __has_select_on_container_copy_construction = requires
+        {
+            declval<__TAlloc>().select_on_container_copy_construction();
+        };
     }
 
     template<class __TAlloc>
@@ -639,10 +645,17 @@ namespace std
          * @param __arAlloc Allocator to copy
          * @return The copied allocator
          */
-        //static constexpr __TAlloc select_on_container_copy_construction(__TAlloc const& __arAlloc)
-        //{
-        //    // TODO
-        //}
+        static constexpr __TAlloc select_on_container_copy_construction(__TAlloc const& __arAlloc)
+        {
+            if constexpr (__allocator_traits_detail::__has_select_on_container_copy_construction<__TAlloc>)
+            {
+                return __arAlloc.select_on_container_copy_construction();
+            }
+            else
+            {
+                return __arAlloc;
+            }
+        }
     };
 }
 
